@@ -1,0 +1,145 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.color-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #eee}
+.color-row:last-of-type{border-bottom:0}
+.color-row input[type=color]{width:52px;height:42px;border:1px solid #dde3ea;border-radius:10px;padding:3px;cursor:pointer;background:#fff}
+.color-row .hex{width:110px;font-family:monospace;text-transform:uppercase}
+.color-row .lbl{flex:1}
+.color-row .lbl strong{display:block;color:#1a3a5c;font-size:.92rem}
+.color-row .lbl small{color:#6b7280;font-size:.78rem}
+.pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.pal{border:2px solid #e8ecf1;border-radius:12px;padding:8px;cursor:pointer;background:#fff;text-align:left;transition:.2s}
+.pal:hover{border-color:#c8a84b;transform:translateY(-2px)}
+.pal.active{border-color:#1a3a5c}
+.pal-sw{display:flex;height:34px;border-radius:7px;overflow:hidden;margin-bottom:6px;border:1px solid #e5e7eb}
+.pal-sw span{flex:1}
+.pal small{font-size:.75rem;font-weight:600;color:#1a3a5c}
+.preview-frame{width:100%;height:760px;border:1px solid #e3e7ec;border-radius:10px;background:#e9e5dc}
+.contrast-warn{font-size:.8rem}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h6 class="mb-1 fw-600">Kór CV</h6>
+        <small class="text-muted">Troka kór background, kór prinsipál, aksentu no letra. Pré-vizualiza muda kedas. Klik <b>Rai Kór</b> atu rai.</small>
+    </div>
+    <a href="{% url 'dashboard:cv_templates' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-grid-3x3-gap me-1"></i>Template CV</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="POST" id="colorForm" class="admin-card mb-4">
+        {% csrf_token %}
+        <h6 class="mb-2"><i class="bi bi-sliders me-2"></i>Kór manuál</h6>
+        <div class="color-row">
+            <input type="color" data-key="bg" value="{{ cfg.bg_color }}">
+            <div class="lbl"><strong>Background CV</strong><small>Kór pájina / papél CV</small></div>
+            <input class="form-control form-control-sm hex" name="bg_color" value="{{ cfg.bg_color }}" maxlength="7">
+        </div>
+        <div class="color-row">
+            <input type="color" data-key="primary" value="{{ cfg.primary_color }}">
+            <div class="lbl"><strong>Kór prinsipál</strong><small>Sidebar, header, títulu</small></div>
+            <input class="form-control form-control-sm hex" name="primary_color" value="{{ cfg.primary_color }}" maxlength="7">
+        </div>
+        <div class="color-row">
+            <input type="color" data-key="accent" value="{{ cfg.accent_color }}">
+            <div class="lbl"><strong>Kór aksentu</strong><small>Liña, barra habilidade, detallu</small></div>
+            <input class="form-control form-control-sm hex" name="accent_color" value="{{ cfg.accent_color }}" maxlength="7">
+        </div>
+        <div class="color-row">
+            <input type="color" data-key="text" value="{{ cfg.text_color }}">
+            <div class="lbl"><strong>Kór letra</strong><small>Testu prinsipál</small></div>
+            <input class="form-control form-control-sm hex" name="text_color" value="{{ cfg.text_color }}" maxlength="7">
+        </div>
+        <div id="contrastWarn" class="alert alert-warning py-2 mt-2 contrast-warn d-none"><i class="bi bi-exclamation-triangle me-1"></i>Letra no background besik hanesan — difisil atu lee. Hili kór letra ne'ebé nakukun liu (ka naroman liu).</div>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary flex-grow-1"><i class="bi bi-save-fill me-2"></i>Rai Kór</button>
+            <button class="btn btn-outline-secondary" name="reset" value="1" onclick="return confirm('Fila ba kór default?')"><i class="bi bi-arrow-counterclockwise"></i> Default</button>
+        </div>
+    </form>
+
+    <div class="admin-card mb-4">
+        <h6 class="mb-3"><i class="bi bi-palette2 me-2"></i>Paleta pronta</h6>
+        <div class="pal-grid">
+            {% for name, primary, accent, bg, text in palettes %}
+            <button type="button" class="pal" data-primary="{{ primary }}" data-accent="{{ accent }}" data-bg="{{ bg }}" data-text="{{ text }}">
+                <div class="pal-sw"><span style="background:{{ primary }}"></span><span style="background:{{ accent }}"></span><span style="background:{{ bg }}"></span><span style="background:{{ text }}"></span></div>
+                <small>{{ name }}</small>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <h6 class="mb-3"><i class="bi bi-paint-bucket me-2"></i>Background rápidu</h6>
+        <div class="d-flex flex-wrap gap-2" id="bgQuick">
+        </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="admin-card" style="position:sticky;top:90px;">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+            <h6 class="mb-0"><i class="bi bi-display me-2"></i>Pré-vizualiza</h6>
+            <select class="form-select form-select-sm" id="tplSel" style="width:auto">
+                {% for key, label in templates %}<option value="{{ key }}" {% if cfg.template == key %}selected{% endif %}>{{ forloop.counter }}. {{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <iframe id="cvFrame" class="preview-frame" title="CV preview"></iframe>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const BASE = "{% url 'dashboard:cv_preview' %}";
+const form = document.getElementById('colorForm');
+const pickers = [...form.querySelectorAll('input[type=color]')];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const state = () => Object.fromEntries(pickers.map(p => [p.dataset.key, p.value]));
+
+function lum(h){ const c=[1,3,5].map(i=>{let v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function contrast(a,b){ const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); }
+
+let t;
+function refresh() {
+    const s = state();
+    document.getElementById('contrastWarn').classList.toggle('d-none', contrast(s.text, s.bg) >= 4);
+    document.querySelectorAll('.pal').forEach(p => p.classList.toggle('active',
+        ['primary','accent','bg','text'].every(k => p.dataset[k].toLowerCase() === s[k].toLowerCase())));
+    clearTimeout(t);
+    t = setTimeout(() => {
+        const q = new URLSearchParams({embed: 1, template: document.getElementById('tplSel').value, ...s});
+        document.getElementById('cvFrame').src = BASE + '?' + q.toString();
+    }, 250);
+}
+function setColor(key, val) {
+    const p = pickers.find(x => x.dataset.key === key);
+    p.value = val; p.closest('.color-row').querySelector('.hex').value = val;
+}
+pickers.forEach(p => p.addEventListener('input', () => { p.closest('.color-row').querySelector('.hex').value = p.value; refresh(); }));
+form.querySelectorAll('.hex').forEach(h => h.addEventListener('input', () => {
+    let v = h.value.trim(); if (v && v[0] !== '#') v = '#' + v;
+    if (HEX.test(v)) { h.closest('.color-row').querySelector('input[type=color]').value = v.toLowerCase(); refresh(); }
+}));
+document.querySelectorAll('.pal').forEach(p => p.addEventListener('click', () => {
+    ['primary','accent','bg','text'].forEach(k => setColor(k, p.dataset[k])); refresh();
+}));
+// Background rápidu
+const quick = ['#ffffff','#fdfbf7','#f4f1de','#f8fafc','#f0f7f4','#fff7f9','#eef2ff','#fefce8','#1e293b','#111827'];
+document.getElementById('bgQuick').innerHTML = quick.map(c =>
+    `<button type="button" title="${c}" data-c="${c}" style="width:38px;height:38px;border-radius:10px;border:2px solid #dde3ea;background:${c};cursor:pointer"></button>`).join('');
+document.querySelectorAll('#bgQuick button').forEach(b => b.addEventListener('click', () => {
+    setColor('bg', b.dataset.c);
+    // Background nakukun → letra naroman (no kontráriu)
+    const dark = lum(b.dataset.c) < 0.2, txt = state().text;
+    if (dark && lum(txt) < 0.4) setColor('text', '#e2e8f0');
+    if (!dark && lum(txt) > 0.5) setColor('text', '#22303f');
+    refresh();
+}));
+document.getElementById('tplSel').addEventListener('change', refresh);
+refresh();
+</script>
+{% endblock %}

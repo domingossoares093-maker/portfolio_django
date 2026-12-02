@@ -1,0 +1,135 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.id-group-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#c8a84b;margin:6px 0 12px;display:flex;align-items:center;gap:8px}
+.id-group-title::after{content:'';flex:1;height:1px;background:#eee}
+.show-chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#6b7280;cursor:pointer;user-select:none;margin-top:4px}
+.show-chip input{accent-color:#1a3a5c}
+.sens{font-size:.7rem;background:#fde8e8;color:#b42318;border-radius:50px;padding:1px 8px;margin-left:4px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h6 class="mb-1 fw-600">Identidade Pesoál ba CV</h6>
+        <small class="text-muted">Prienche dadus no marka <b>"Hatudu iha CV"</b> ba dadus ne'ebé ita hakarak mosu. Dadus mamuk la mosu.</small>
+    </div>
+    <a href="{% url 'dashboard:cv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Kria CV</a>
+</div>
+
+<form method="POST">
+{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="admin-card">
+        <div class="form-check form-switch mb-3 p-3 rounded-3" style="background:#f3f6fa;padding-left:3.2rem!important;">
+            <input class="form-check-input" type="checkbox" name="show_personal" id="showPersonal" {% if cfg.show_personal %}checked{% endif %}>
+            <label class="form-check-label fw-600" for="showPersonal">Hatudu seksaun "Identidade Pesoál" iha CV</label>
+        </div>
+
+        <div class="id-group-title">Moris no família</div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Fatin moris</label>
+                <input class="form-control" name="birth_place" value="{{ p.birth_place }}" placeholder="Ex: Baucau"></div>
+            <div class="col-md-6"><label class="form-label">Data moris</label>
+                <input type="date" class="form-control" name="birth_date" value="{{ p.birth_date|date:'Y-m-d' }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="birth" {% if 'birth' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-6"><label class="form-label">Naran aman</label>
+                <input class="form-control" name="father_name" value="{{ p.father_name }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="father_name" {% if 'father_name' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-6"><label class="form-label">Naran inan</label>
+                <input class="form-control" name="mother_name" value="{{ p.mother_name }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="mother_name" {% if 'mother_name' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+        </div>
+
+        <div class="id-group-title">Dadus pesoál</div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><label class="form-label">Seksu</label>
+                <input class="form-control" name="gender" list="dlGender" value="{{ p.gender }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="gender" {% if 'gender' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-4"><label class="form-label">Estadu sivíl</label>
+                <input class="form-control" name="marital_status" list="dlMarital" value="{{ p.marital_status }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="marital_status" {% if 'marital_status' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-4"><label class="form-label">Relijiaun</label>
+                <input class="form-control" name="religion" list="dlReligion" value="{{ p.religion }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="religion" {% if 'religion' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-4"><label class="form-label">Nasionalidade</label>
+                <input class="form-control" name="nationality" value="{{ p.nationality }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="nationality" {% if 'nationality' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-4"><label class="form-label">Tipu raan</label>
+                <select class="form-select" name="blood_type"><option value="">—</option>{% for b in blood_types %}<option {% if p.blood_type == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+                <label class="show-chip"><input type="checkbox" name="show" value="blood_type" {% if 'blood_type' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+            <div class="col-md-2"><label class="form-label">Altura</label>
+                <input class="form-control" name="height" value="{{ p.height }}" placeholder="170 cm">
+                <label class="show-chip"><input type="checkbox" name="show" value="height" {% if 'height' in shown %}checked{% endif %}>CV</label></div>
+            <div class="col-md-2"><label class="form-label">Todan</label>
+                <input class="form-control" name="weight" value="{{ p.weight }}" placeholder="65 kg">
+                <label class="show-chip"><input type="checkbox" name="show" value="weight" {% if 'weight' in shown %}checked{% endif %}>CV</label></div>
+        </div>
+
+        <div class="id-group-title">Orijen</div>
+        <div class="row g-3 mb-1">
+            <div class="col-md-3"><label class="form-label">Aldeia</label><input class="form-control" name="aldeia" value="{{ p.aldeia }}"></div>
+            <div class="col-md-3"><label class="form-label">Suku</label><input class="form-control" name="suco" value="{{ p.suco }}"></div>
+            <div class="col-md-3"><label class="form-label">Postu Administrativu</label><input class="form-control" name="admin_post" value="{{ p.admin_post }}"></div>
+            <div class="col-md-3"><label class="form-label">Munisípiu</label><input class="form-control" name="municipality" list="dlMun" value="{{ p.municipality }}"></div>
+        </div>
+        <label class="show-chip mb-3"><input type="checkbox" name="show" value="origin" {% if 'origin' in shown %}checked{% endif %}>Hatudu orijen iha CV</label>
+
+        <div class="id-group-title">Dokumentu identifikasaun</div>
+        <div class="alert alert-warning py-2 small"><i class="bi bi-shield-exclamation me-1"></i>
+            Númeru dokumentu sira ne'e sensível. {% if cfg.public_cv %}CV ita-nia <b>públiku</b> iha <code>/cv/</code>, entaun ema hotu bele haree. {% endif %}Marka "Hatudu" só se empreza husu.</div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Nº Bilhete Identidade (BI)</label>
+                <input class="form-control" name="id_number" value="{{ p.id_number }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="id_number" {% if 'id_number' in shown %}checked{% endif %}>Hatudu iha CV<span class="sens">sensível</span></label></div>
+            <div class="col-md-6"><label class="form-label">Nº Kartaun Eleitorál</label>
+                <input class="form-control" name="electoral_number" value="{{ p.electoral_number }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="electoral_number" {% if 'electoral_number' in shown %}checked{% endif %}>Hatudu iha CV<span class="sens">sensível</span></label></div>
+            <div class="col-md-6"><label class="form-label">Nº Pasaporte</label>
+                <input class="form-control" name="passport_number" value="{{ p.passport_number }}">
+                <label class="show-chip"><input type="checkbox" name="show" value="passport_number" {% if 'passport_number' in shown %}checked{% endif %}>Hatudu iha CV<span class="sens">sensível</span></label></div>
+            <div class="col-md-6"><label class="form-label">Karta kondusaun</label>
+                <input class="form-control" name="driving_license" value="{{ p.driving_license }}" placeholder="Ex: Kategoria A, B">
+                <label class="show-chip"><input type="checkbox" name="show" value="driving_license" {% if 'driving_license' in shown %}checked{% endif %}>Hatudu iha CV<span class="sens">sensível</span></label></div>
+        </div>
+
+        <div class="id-group-title">Seluk</div>
+        <div class="mb-3"><label class="form-label">Hobi / Interese</label>
+            <input class="form-control" name="hobbies" value="{{ p.hobbies }}" placeholder="Ex: Futebol, lee livru, programasaun">
+            <label class="show-chip"><input type="checkbox" name="show" value="hobbies" {% if 'hobbies' in shown %}checked{% endif %}>Hatudu iha CV</label></div>
+
+        <button class="btn btn-primary"><i class="bi bi-save-fill me-2"></i>Rai Identidade</button>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="admin-card" style="position:sticky;top:90px;">
+        <h6 class="mb-3"><i class="bi bi-eye me-2"></i>Saida mak mosu iha CV</h6>
+        <ul class="list-unstyled small mb-3" id="shownList"></ul>
+        <a href="{% url 'dashboard:cv_preview' %}" target="_blank" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-box-arrow-up-right me-1"></i>Haree CV</a>
+        <hr>
+        <small class="text-muted">Naran, títulu, email, telefone no foto edita iha <a href="{% url 'dashboard:profile' %}">Perfil</a>.</small>
+    </div>
+  </div>
+</div>
+</form>
+
+<datalist id="dlGender">{% for g in genders %}<option value="{{ g }}">{% endfor %}</datalist>
+<datalist id="dlMarital">{% for g in marital %}<option value="{{ g }}">{% endfor %}</datalist>
+<datalist id="dlReligion">{% for g in religions %}<option value="{{ g }}">{% endfor %}</datalist>
+<datalist id="dlMun">{% for g in municipalities %}<option value="{{ g }}">{% endfor %}</datalist>
+{% endblock %}
+{% block extra_js %}
+<script>
+const LABELS = { {% for k, l in fields %}"{{ k }}": "{{ l|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %} };
+function refreshShown() {
+    const on = document.getElementById('showPersonal').checked;
+    const items = [...document.querySelectorAll('input[name=show]:checked')].map(i => LABELS[i.value]);
+    document.getElementById('shownList').innerHTML = !on
+        ? '<li class="text-muted"><i class="bi bi-eye-slash me-1"></i>Seksaun la hatudu</li>'
+        : (items.length ? items.map(l => `<li class="mb-1"><i class="bi bi-check2 text-success me-1"></i>${l}</li>`).join('') : '<li class="text-muted">Seidauk hili</li>');
+}
+document.querySelectorAll('input[name=show], #showPersonal').forEach(i => i.addEventListener('change', refreshShown));
+refreshShown();
+</script>
+{% endblock %}

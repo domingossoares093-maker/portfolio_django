@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+{% if action == 'list' %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0">Lista Edukasaun</h6>
+    <a href="{% url 'dashboard:education_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-2"></i>Hatama</a>
+</div>
+<div class="admin-card"><div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>Foto</th><th>Institusaun</th><th>Grau</th><th>Area</th><th>Tinan</th><th>Asaun</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+        <tr>
+            <td>{% if r.image %}<img src="{{ r.image.url }}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;" alt="">
+                {% else %}<div style="width:40px;height:40px;background:#eee;border-radius:4px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-image text-muted"></i></div>{% endif %}</td>
+            <td class="fw-500">{{ r.institution }}</td>
+            <td>{{ r.degree }}</td>
+            <td>{{ r.field }}</td>
+            <td><small>{{ r.start_year|default:"" }} - {{ r.end_year|default:"Agora" }}</small></td>
+            <td>
+                <a href="{% url 'dashboard:education_edit' r.pk %}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil-fill"></i></a>
+                <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{% url 'dashboard:delete' 'education' r.pk %}','{{ r.institution|escapejs }}')"><i class="bi bi-trash-fill"></i></button>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-center py-4 text-muted">Sei mamuk.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6>{% if action == 'add' %}Hatama Edukasaun Foun{% else %}Edita Edukasaun{% endif %}</h6>
+    <a href="{% url 'dashboard:education' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-2"></i>Fila</a>
+</div>
+<div class="admin-card" style="max-width:650px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-12"><label class="form-label">Institusaun *</label>
+                <input type="text" class="form-control" name="institution" required value="{{ item.institution|default:'' }}"></div>
+            <div class="col-md-6"><label class="form-label">Grau/Titulu</label>
+                <input type="text" class="form-control" name="degree" value="{{ item.degree|default:'' }}"></div>
+            <div class="col-md-6"><label class="form-label">Area Estudu</label>
+                <input type="text" class="form-control" name="field" value="{{ item.field|default:'' }}"></div>
+            <div class="col-md-4"><label class="form-label">Tinan Hahu</label>
+                <input type="number" class="form-control" name="start_year" value="{{ item.start_year|default:this_year }}" min="1950" max="2100"></div>
+            <div class="col-md-4"><label class="form-label">Tinan Remata</label>
+                <input type="number" class="form-control" name="end_year" value="{{ item.end_year|default:'' }}" min="1950" max="2100" placeholder="Mamuk = Agora"></div>
+            <div class="col-12"><label class="form-label">Deskrisaun</label>
+                <textarea class="form-control" name="description" rows="3">{{ item.description|default:'' }}</textarea></div>
+            <div class="col-12">
+                <label class="form-label">Logo/Imajen Institusaun</label>
+                {% if item.image %}<div class="mb-2"><img src="{{ item.image.url }}" style="height:60px;border-radius:6px;" alt=""></div>{% endif %}
+                <input type="file" class="form-control" name="image" accept="image/*" onchange="previewImage(this,'eduPrev')">
+                <img id="eduPrev" src="" style="display:none;height:60px;margin-top:8px;border-radius:6px;" alt="">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-save-fill me-2"></i>Salva</button>
+                <a href="{% url 'dashboard:education' %}" class="btn btn-outline-secondary">Kansela</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

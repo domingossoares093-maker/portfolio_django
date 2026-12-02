@@ -1,0 +1,69 @@
+{% if experience %}
+<section class="cv-sec cv-tl">
+    <h3 class="cv-sec-title">Experiénsia Servisu</h3>
+    <div class="cv-sec-body">
+    {% for e in experience %}
+    <div class="cv-item">
+        <div class="cv-item-head"><span class="cv-item-title">{{ e.position }}</span>
+            <span class="cv-date">{{ e.start_date|date:"M Y" }} – {% if e.is_current %}Agora{% elif e.end_date %}{{ e.end_date|date:"M Y" }}{% endif %}</span></div>
+        <div class="cv-item-sub">{{ e.company }}</div>
+        {% if e.description %}<p class="cv-desc">{{ e.description }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% if education %}
+<section class="cv-sec cv-tl">
+    <h3 class="cv-sec-title">Edukasaun</h3>
+    <div class="cv-sec-body">
+    {% for ed in education %}
+    <div class="cv-item">
+        <div class="cv-item-head"><span class="cv-item-title">{{ ed.degree }}{% if ed.field %} — {{ ed.field }}{% endif %}</span>
+            <span class="cv-date">{{ ed.start_year|default:"" }} – {{ ed.end_year|default:"Agora" }}</span></div>
+        <div class="cv-item-sub">{{ ed.institution }}</div>
+        {% if ed.description %}<p class="cv-desc">{{ ed.description }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% if cfg.show_projects and projects %}
+<section class="cv-sec cv-tl">
+    <h3 class="cv-sec-title">Projetu Prinsipál</h3>
+    <div class="cv-sec-body">
+    {% for pr in projects %}
+    <div class="cv-item">
+        <div class="cv-item-head"><span class="cv-item-title">{{ pr.title }}</span>
+            <span class="cv-date">{% if pr.start_date %}{{ pr.start_date|date:"Y" }}{% else %}{{ pr.created_at|date:"Y" }}{% endif %}</span></div>
+        {% if pr.role or pr.client %}<div class="cv-item-sub">{{ pr.role }}{% if pr.role and pr.client %} · {% endif %}{{ pr.client }}</div>{% endif %}
+        {% if pr.description %}<p class="cv-desc">{{ pr.description|truncatechars:220 }}</p>{% endif %}
+        {% for t in pr.tech_list %}<span class="cv-tag">{{ t }}</span>{% endfor %}
+    </div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% if cfg.show_certifications and certifications %}
+<section class="cv-sec">
+    <h3 class="cv-sec-title">Sertifikadu & Formasaun</h3>
+    <div class="cv-sec-body">
+    {% for c in certifications %}
+    <div class="cv-item"><div class="cv-item-head"><span class="cv-item-title">{{ c.name }}</span><span class="cv-date">{{ c.year|default:"" }}</span></div>
+        {% if c.issuer %}<div class="cv-item-sub">{{ c.issuer }}</div>{% endif %}</div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% if cfg.show_references and references %}
+<section class="cv-sec">
+    <h3 class="cv-sec-title">Referénsia</h3>
+    <div class="cv-sec-body cv-refs">
+    {% for r in references %}
+    <div class="cv-item"><div class="cv-item-title">{{ r.name }}</div>
+        <div class="cv-item-sub">{{ r.position }}{% if r.position and r.organization %}, {% endif %}{{ r.organization }}</div>
+        <div style="font-size:9pt;">{{ r.phone }}{% if r.phone and r.email %} · {% endif %}{{ r.email }}</div></div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}

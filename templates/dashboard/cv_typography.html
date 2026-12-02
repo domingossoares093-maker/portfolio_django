@@ -1,0 +1,204 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.fs-display{font-size:2.6rem;font-weight:800;color:#1a3a5c;line-height:1}
+.fs-display small{font-size:1rem;font-weight:600;color:#6b7280;margin-left:4px}
+.fs-range{accent-color:#1a3a5c}
+.fs-presets .btn{border-radius:50px}
+.opt-card{display:block;border:2px solid #e8ecf1;border-radius:12px;padding:12px 14px;cursor:pointer;transition:.2s;height:100%}
+.opt-card:hover{border-color:#c8a84b}
+.opt-input:checked + .opt-card{border-color:#1a3a5c;background:#f3f6fa}
+.opt-card strong{display:block;color:#1a3a5c;font-size:.92rem}
+.opt-card small{color:#6b7280;font-size:.8rem}
+.page-status{border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;transition:.3s}
+.page-status.ok{background:#e9f7ef;color:#146c43}
+.page-status.warn{background:#fff4e5;color:#8a5300}
+.page-status.small{background:#fdecec;color:#b42318}
+.page-status .big{font-size:1.9rem;font-weight:800;line-height:1}
+.preview-frame{width:100%;height:780px;border:1px solid #e3e7ec;border-radius:10px;background:#e9e5dc}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h6 class="mb-1 fw-600">Medida Letra & Pájina CV</h6>
+        <small class="text-muted">Troka medida letra no espasu. Hili <b>"Obriga pájina ida"</b> atu CV hela iha pájina ida deit. Pré-vizualiza hatudu kedas pájina hira.</small>
+    </div>
+    <a href="{% url 'dashboard:cv_pdf' %}" class="btn btn-primary btn-sm" id="btnPdf"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="POST" id="typoForm">
+    {% csrf_token %}
+    <!-- STATUS -->
+    <div class="page-status warn mb-4" id="pageStatus">
+        <div class="big" id="pgCount">…</div>
+        <div><strong id="pgTitle">Kalkula...</strong><br><small id="pgSub">&nbsp;</small></div>
+    </div>
+
+    <!-- MEDIDA LETRA -->
+    <div class="admin-card mb-4">
+        <div class="d-flex justify-content-between align-items-end mb-2">
+            <h6 class="mb-0"><i class="bi bi-fonts me-2"></i>Medida letra</h6>
+            <div class="fs-display"><span id="fsVal">{{ font_size|stringformat:"g" }}</span><small>pt</small></div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-step="-0.25" title="Ki'ik liu"><i class="bi bi-dash-lg"></i></button>
+            <input type="range" class="form-range fs-range flex-grow-1" id="fsRange" min="{{ fmin|stringformat:'g' }}" max="{{ fmax|stringformat:'g' }}" step="0.25" value="{{ font_size|stringformat:'g' }}">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-step="0.25" title="Boot liu"><i class="bi bi-plus-lg"></i></button>
+        </div>
+        <input type="hidden" name="font_size" id="fsInput" value="{{ font_size|stringformat:'g' }}">
+        <div class="d-flex justify-content-between small text-muted mb-3"><span>{{ fmin|stringformat:'g' }} pt</span><span>Testu prinsipál CV. Títulu no naran muda hamutuk.</span><span>{{ fmax|stringformat:'g' }} pt</span></div>
+        <div class="fs-presets d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-fs="9">Ki'ik · 9</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-fs="10">Médiu · 10</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-fs="10.5">Normál · 10.5</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-fs="11.5">Boot · 11.5</button>
+            <button type="button" class="btn btn-sm btn-success ms-auto" id="btnBest"><i class="bi bi-magic me-1"></i>Medida di'ak liu ba pájina 1</button>
+        </div>
+    </div>
+
+    <!-- ESPASU -->
+    <div class="admin-card mb-4">
+        <h6 class="mb-3"><i class="bi bi-distribute-vertical me-2"></i>Espasu entre liña no seksaun</h6>
+        <div class="row g-2">
+            {% for key, label in spacings %}
+            <div class="col-4"><label class="d-block h-100">
+                <input type="radio" class="opt-input d-none" name="spacing" value="{{ key }}" {% if cfg.spacing == key %}checked{% endif %}>
+                <span class="opt-card text-center">
+                    <i class="bi {% if key == 'compact' %}bi-arrows-collapse{% elif key == 'normal' %}bi-list{% else %}bi-arrows-expand{% endif %} fs-4 d-block mb-1" style="color:#c8a84b"></i>
+                    <strong>{{ label }}</strong>
+                </span></label></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- PÁJINA -->
+    <div class="admin-card mb-4">
+        <h6 class="mb-3"><i class="bi bi-file-earmark-text me-2"></i>Pájina</h6>
+        <div class="d-grid gap-2">
+            {% for key, title, desc in fit_modes %}
+            <label>
+                <input type="radio" class="opt-input d-none" name="fit_mode" value="{{ key }}" {% if cfg.fit_mode == key %}checked{% endif %}>
+                <span class="opt-card d-flex gap-3 align-items-center">
+                    <i class="bi {% if key == 'one' %}bi-file-earmark-check{% elif key == 'auto' %}bi-magic{% else %}bi-files{% endif %} fs-3" style="color:#1a3a5c"></i>
+                    <span><strong>{{ title }}</strong><small>{{ desc|capfirst }}</small></span>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary flex-grow-1"><i class="bi bi-save-fill me-2"></i>Rai</button>
+        <button class="btn btn-outline-secondary" name="reset" value="1" onclick="return confirm('Fila ba default (10.5 pt, Normál, Automátiku)?')"><i class="bi bi-arrow-counterclockwise"></i> Default</button>
+    </div>
+    </form>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="admin-card" style="position:sticky;top:90px;">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+            <h6 class="mb-0"><i class="bi bi-display me-2"></i>Pré-vizualiza <span id="loading" class="spin ms-1 d-none"></span></h6>
+            <select class="form-select form-select-sm" id="tplSel" style="width:auto">
+                {% for key, label in templates %}<option value="{{ key }}" {% if cfg.template == key %}selected{% endif %}>{{ forloop.counter }}. {{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <iframe id="cvFrame" class="preview-frame" title="CV preview"></iframe>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const BASE = "{% url 'dashboard:cv_preview' %}", PDF = "{% url 'dashboard:cv_pdf' %}";
+const FMIN = {{ fmin|stringformat:'g' }}, FMAX = {{ fmax|stringformat:'g' }};
+const range = document.getElementById('fsRange'), fsInput = document.getElementById('fsInput'), frame = document.getElementById('cvFrame');
+const form = document.getElementById('typoForm');
+const notify = (icon, title, text) => window.Swal
+    ? Swal.fire({ icon, title, text, timer: icon === 'success' ? 2600 : undefined, showConfirmButton: icon !== 'success' })
+    : console.log(title, text);
+let search = null;   // buka medida másimu ne'ebé tama pájina 1 (binary search)
+
+const val = name => (form.querySelector(`input[name=${name}]:checked`) || {}).value;
+const params = (extra = {}) => new URLSearchParams({ embed: 1, template: document.getElementById('tplSel').value,
+    font_size: range.value, spacing: val('spacing'), fit: val('fit_mode'), ...extra });
+
+function setFont(v) {
+    v = Math.min(FMAX, Math.max(FMIN, Math.round(v * 4) / 4));
+    range.value = v; fsInput.value = v; document.getElementById('fsVal').textContent = v;
+    document.querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('active', +b.dataset.fs === v));
+}
+let t;
+function refresh(extra) {
+    clearTimeout(t);
+    t = setTimeout(() => {
+        document.getElementById('loading').classList.remove('d-none');
+        frame.src = BASE + '?' + params(extra).toString();
+        document.getElementById('btnPdf').href = PDF + '?' + params(extra).toString().replace('embed=1&', '');
+    }, 250);
+}
+
+// Simu rezultadu husi pré-vizualiza (pájina hira, letra efetivu)
+window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'cv-metrics') return;
+    document.getElementById('loading').classList.add('d-none');
+    const m = e.data, chosen = +range.value, eff = Math.round(chosen * m.fit * 4) / 4;
+    if (search) {
+        if (m.fits) { search.best = search.mid; search.lo = search.mid + 0.25; } else { search.hi = search.mid - 0.25; }
+        if (search.lo <= search.hi) { search.mid = Math.round((search.lo + search.hi) / 2 * 4) / 4; testSize(search.mid); return; }
+        const best = search.best; search = null;
+        document.getElementById('btnBest').disabled = false;
+        if (best === null) {
+            setFont(FMIN); form.querySelector('input[name=fit_mode][value=one]').checked = true; refresh();
+            notify('info', 'Konteúdu barak liu', 'Maski ' + FMIN + ' pt CV sei liu pájina ida. Hili espasu "Kompaktu", hamenus projetu/deskrisaun, ka uza template Kompaktu. "Obriga pájina ida" ativu ona.');
+        } else {
+            setFont(best); refresh();
+            notify('success', best + ' pt', 'Medida letra boot liu ne\'ebé CV tama iha pájina ida. Klik "Rai" atu rai.');
+        }
+        return;
+    }
+    const box = document.getElementById('pageStatus');
+    box.classList.remove('ok', 'warn', 'small');
+    document.getElementById('pgCount').textContent = m.fits ? '1' : m.pages;
+    if (m.fits && eff < 8) {
+        box.classList.add('small');
+        document.getElementById('pgTitle').textContent = 'Pájina 1 — maibé letra ki\'ik liu';
+        document.getElementById('pgSub').textContent = `Letra efetivu ${eff} pt. Difisil atu lee; hamenus konteúdu ka uza espasu Kompaktu.`;
+    } else if (m.fits) {
+        box.classList.add('ok');
+        document.getElementById('pgTitle').textContent = 'CV tama iha pájina ida ✓';
+        document.getElementById('pgSub').textContent = m.fit < 1 ? `Letra hamenus automátiku ba ${eff} pt atu tama.` : `Letra ${chosen} pt.`;
+    } else {
+        box.classList.add('warn');
+        document.getElementById('pgTitle').textContent = `CV pájina ${m.pages}`;
+        document.getElementById('pgSub').textContent = 'Hili "Obriga pájina ida" ka klik "Medida di\'ak liu ba pájina 1".';
+    }
+});
+
+range.addEventListener('input', () => { setFont(+range.value); refresh(); });
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { setFont(+range.value + +b.dataset.step); refresh(); });
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { setFont(+b.dataset.fs); refresh(); });
+form.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => refresh()));
+document.getElementById('tplSel').addEventListener('change', () => refresh());
+function testSize(v) {
+    document.getElementById('loading').classList.remove('d-none');
+    document.getElementById('pgTitle').textContent = 'Buka medida... ' + v + ' pt';
+    frame.src = BASE + '?' + params({ font_size: v, fit: 'off' }).toString();
+}
+document.getElementById('btnBest').onclick = () => {
+    clearTimeout(t);
+    document.getElementById('btnBest').disabled = true;
+    search = { lo: FMIN, hi: 13, best: null, mid: 10 };
+    testSize(search.mid);
+};
+document.getElementById('btnPdf').addEventListener('click', () => {
+    window.Swal && Swal.fire({ title: 'Kria PDF...', text: 'Hein segundu balun', allowOutsideClick: false, timer: 7000, didOpen: () => Swal.showLoading() });
+});
+setFont(+range.value);
+refresh();
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "dashboard/base.html" %}
+{% load portfolio_extras %}
+{% block content %}
+<div class="admin-card">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Photo -->
+            <div class="col-12 text-center mb-2">
+                {% if p.photo|file_exists %}
+                    <img id="imgPreview" src="{{ p.photo.url }}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #c8a84b;" alt="Foto">
+                {% else %}
+                    <div id="imgPreview" style="width:120px;height:120px;border-radius:50%;background:#e8ecf0;display:inline-flex;align-items:center;justify-content:center;border:4px solid #c8a84b;">
+                        <i class="bi bi-person-fill" style="font-size:3rem;color:#999;"></i>
+                    </div>
+                {% endif %}
+                <div class="mt-3">
+                    <label class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-camera-fill me-2"></i>Troka Foto
+                        <input type="file" name="photo" accept="image/*" style="display:none" onchange="previewImageRound(this)">
+                    </label>
+                </div>
+            </div>
+            
+            <div class="col-md-6"><label class="form-label">Naran Kompletu *</label>
+                <input type="text" class="form-control" name="name" required value="{{ p.name|default:'Domingos Madeira Soares' }}"></div>
+            <div class="col-md-6"><label class="form-label">Titulo / Pozisaun</label>
+                <input type="text" class="form-control" name="title" value="{{ p.title|default:'Web Developer & IT Professional' }}" placeholder="Ex: Web Developer & IT Professional"></div>
+            <div class="col-12"><label class="form-label">Biografia / Kona Ba Hau</label>
+                <textarea class="form-control" name="bio" rows="4" placeholder="Hakerek kona ba ita nia an...">{{ p.bio }}</textarea></div>
+            <div class="col-md-6"><label class="form-label">Email</label>
+                <input type="email" class="form-control" name="email" value="{{ p.email }}" placeholder="domingos@email.com"></div>
+            <div class="col-md-6"><label class="form-label">Número Telefone</label>
+                <input type="text" class="form-control" name="phone" value="{{ p.phone }}" placeholder="+670 7xxx xxxx"></div>
+            <div class="col-12"><label class="form-label">Enderesu</label>
+                <input type="text" class="form-control" name="address" value="{{ p.address }}" placeholder="Ex: Dili, Timor-Leste"></div>
+            <div class="col-md-6"><label class="form-label"><i class="bi bi-linkedin me-2 text-primary"></i>LinkedIn URL</label>
+                <input type="url" class="form-control" name="linkedin" value="{{ p.linkedin }}" placeholder="https://linkedin.com/in/..."></div>
+            <div class="col-md-6"><label class="form-label"><i class="bi bi-github me-2"></i>GitHub URL</label>
+                <input type="url" class="form-control" name="github" value="{{ p.github }}" placeholder="https://github.com/..."></div>
+
+            <div class="col-12"><hr class="my-1"><h6 class="card-section-title mt-3 mb-0"><i class="bi bi-person-vcard me-2"></i>Dadus Pesoál ba CV (opsionál)</h6></div>
+            <div class="col-md-4"><label class="form-label">Data Moris</label>
+                <input type="date" class="form-control" name="birth_date" value="{{ p.birth_date|date:'Y-m-d' }}"></div>
+            <div class="col-md-4"><label class="form-label">Fatin Moris</label>
+                <input type="text" class="form-control" name="birth_place" value="{{ p.birth_place }}" placeholder="Ex: Baucau"></div>
+            <div class="col-md-4"><label class="form-label">Nasionalidade</label>
+                <input type="text" class="form-control" name="nationality" value="{{ p.nationality }}" placeholder="Timor-Leste"></div>
+            <div class="col-md-4"><label class="form-label">Seksu</label>
+                <select class="form-select" name="gender">
+                    <option value="" {% if not p.gender %}selected{% endif %}>—</option>
+                    <option {% if p.gender == 'Mane' %}selected{% endif %}>Mane</option>
+                    <option {% if p.gender == 'Feto' %}selected{% endif %}>Feto</option>
+                </select></div>
+            <div class="col-md-4"><label class="form-label">Estadu Sivíl</label>
+                <input type="text" class="form-control" name="marital_status" value="{{ p.marital_status }}" placeholder="Ex: Solteiru"></div>
+            <div class="col-md-4"><label class="form-label">Website</label>
+                <input type="url" class="form-control" name="website" value="{{ p.website }}" placeholder="https://..."></div>
+
+            <div class="col-12">
+                <label class="form-label"><i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i>File CV (PDF / DOCX)</label>
+                {% if p.cv_file|file_exists %}
+                    <div class="mb-2 d-flex flex-wrap gap-2 align-items-center">
+                        <a href="{{ p.cv_file.url }}" target="_blank" class="btn btn-sm btn-light"><i class="bi bi-file-earmark-check me-2"></i>Haree CV ne'ebé iha ona</a>
+                        <label class="form-check-label small text-danger"><input type="checkbox" class="form-check-input me-1" name="remove_cv" value="1">Hasai CV ne'e</label>
+                    </div>
+                {% endif %}
+                <input type="file" class="form-control" name="cv_file" accept=".pdf,.doc,.docx">
+                <small class="text-muted">Upload foun hodi troka file tuan. Ka kria CV automátiku iha menu <a href="{% url 'dashboard:cv' %}">Kria CV</a>.</small>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-save-fill me-2"></i>Salva Profil</button>
+                <a href="{% url 'core:index' %}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-eye me-2"></i>Haree Portfolio</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function previewImageRound(input) {
+    if(input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const preview = document.getElementById('imgPreview');
+            if(preview.tagName === 'IMG') {
+                preview.src = e.target.result;
+            } else {
+                preview.outerHTML = `<img id="imgPreview" src="${e.target.result}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #c8a84b;">`;
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

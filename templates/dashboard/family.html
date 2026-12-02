@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+{% if action == 'list' %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0 fw-600">Lista Familia</h6>
+    <a href="{% url 'dashboard:family_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-2"></i>Hatama Familia Foun</a>
+</div>
+<div class="row g-3">
+    {% for f in members %}
+    <div class="col-lg-3 col-md-4 col-6">
+        <div class="admin-card text-center p-3">
+            {% if f.photo %}<img src="{{ f.photo.url }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #c8a84b;margin-bottom:10px;" alt="">
+            {% else %}<div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#1a3a5c,#c8a84b);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;color:white;margin-bottom:10px;"><i class="bi bi-person-fill"></i></div>{% endif %}
+            <h6 class="fw-600 mb-1 small">{{ f.name }}</h6>
+            <span class="badge bg-light text-dark mb-2" style="font-size:0.75rem;">{{ f.relation }}</span>
+            <div class="d-flex gap-1 justify-content-center mt-2">
+                <a href="{% url 'dashboard:family_edit' f.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-fill"></i></a>
+                <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{% url 'dashboard:delete' 'family' f.pk %}', '{{ f.name|escapejs }}')"><i class="bi bi-trash-fill"></i></button>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="admin-card text-center py-5 text-muted"><i class="bi bi-people fs-1 d-block mb-3"></i>Sei mamuk. Hatama familia sira!</div></div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0">{% if action == 'add' %}Hatama Familia Foun{% else %}Edita Familia{% endif %}</h6>
+    <a href="{% url 'dashboard:family' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-2"></i>Fila</a>
+</div>
+<div class="admin-card" style="max-width:550px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="text-center mb-4">
+            {% if member.photo %}<img id="fotoPreview" src="{{ member.photo.url }}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #c8a84b;" alt="">
+            {% else %}<div id="fotoPreview" style="width:90px;height:90px;border-radius:50%;background:#e8ecf0;display:inline-flex;align-items:center;justify-content:center;font-size:2.5rem;color:#999;border:3px solid #c8a84b;"><i class="bi bi-person-fill"></i></div>{% endif %}
+            <div class="mt-2"><label class="btn btn-sm btn-outline-primary"><i class="bi bi-camera me-1"></i>Hatama Foto
+                <input type="file" name="photo" accept="image/*" style="display:none" onchange="previewFoto(this)"></label></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-7"><label class="form-label">Naran *</label>
+                <input type="text" class="form-control" name="name" required value="{{ member.name|default:'' }}" placeholder="Naran familia"></div>
+            <div class="col-md-5"><label class="form-label">Relasaun</label>
+                <select class="form-select" name="relation">{% for r in relations %}<option {% if member.relation == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+            <div class="col-12"><label class="form-label">Deskrisaun (Opsional)</label>
+                <textarea class="form-control" name="description" rows="3">{{ member.description|default:'' }}</textarea></div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-save-fill me-2"></i>Salva</button>
+                <a href="{% url 'dashboard:family' %}" class="btn btn-outline-secondary">Kansela</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function previewFoto(input) {
+    if(input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const el = document.getElementById('fotoPreview');
+            if(el.tagName === 'IMG') { el.src = e.target.result; }
+            else { el.outerHTML = `<img id="fotoPreview" src="${e.target.result}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #c8a84b;">`; }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

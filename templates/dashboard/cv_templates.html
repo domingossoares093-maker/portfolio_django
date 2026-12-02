@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.tpl-item{background:#fff;border:2px solid #e8ecf1;border-radius:16px;overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+.tpl-item:hover{border-color:#c8a84b;transform:translateY(-3px);box-shadow:0 12px 28px rgba(26,58,92,.12)}
+.tpl-item.current{border-color:#1a3a5c;box-shadow:0 0 0 3px rgba(26,58,92,.15)}
+.tpl-thumb{position:relative;height:300px;overflow:hidden;background:#eef1f5;cursor:pointer}
+.tpl-thumb iframe{position:absolute;top:0;left:50%;width:820px;height:1160px;border:0;transform:translateX(-50%) scale(.27);transform-origin:top center;pointer-events:none;background:#fff}
+.tpl-num{position:absolute;top:10px;left:10px;background:#1a3a5c;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;z-index:2}
+.tpl-badge{position:absolute;top:10px;right:10px;background:#c8a84b;color:#0d1f35;font-size:.72rem;font-weight:700;border-radius:50px;padding:3px 10px;z-index:2}
+.tpl-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tpl-body h6{margin:0;font-weight:700;color:#1a3a5c}
+.tpl-body p{margin:0;font-size:.85rem;color:#6b7280;flex:1}
+.tpl-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa5b1;font-size:.85rem}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h6 class="mb-1 fw-600">Hili Template CV (10)</h6>
+        <small class="text-muted">Klik iha imajen atu haree boot. Klik <b>Uza template ne'e</b> atu rai. Kór troka iha menu <a href="{% url 'dashboard:cv_colors' %}">Kór CV</a>.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard:cv_colors' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-palette me-1"></i>Kór CV</a>
+        <a href="{% url 'dashboard:cv_preview' %}" target="_blank" class="btn btn-primary btn-sm"><i class="bi bi-eye me-1"></i>Haree CV atuál</a>
+    </div>
+</div>
+
+<div class="tpl-grid">
+{% for key, label, info in items %}
+    <div class="tpl-item {% if cfg.template == key %}current{% endif %}">
+        <div class="tpl-thumb" onclick="window.open('{% url 'dashboard:cv_preview' %}?template={{ key }}','_blank')" title="Haree boot">
+            <span class="tpl-num">{{ forloop.counter }}</span>
+            {% if cfg.template == key %}<span class="tpl-badge"><i class="bi bi-check-lg"></i> Uza hela</span>{% endif %}
+            <div class="tpl-loading">Karrega...</div>
+            <iframe data-src="{% url 'dashboard:cv_preview' %}?embed=1&template={{ key }}" title="{{ label }}" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="tpl-body">
+            <h6>{{ label }}</h6>
+            <p>{{ info }}</p>
+            <form method="POST">{% csrf_token %}<input type="hidden" name="template" value="{{ key }}">
+                {% if cfg.template == key %}
+                <button type="button" class="btn btn-sm btn-success w-100" disabled><i class="bi bi-check-circle me-1"></i>Template atuál</button>
+                {% else %}
+                <button class="btn btn-sm btn-primary w-100"><i class="bi bi-check2-square me-1"></i>Uza template ne'e</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Karrega pré-vizualiza ida-idak (la sobrekarga servidor)
+const frames = [...document.querySelectorAll('.tpl-thumb iframe')];
+(function next(i) {
+    if (i >= frames.length) return;
+    const f = frames[i];
+    f.addEventListener('load', () => { f.previousElementSibling?.remove(); next(i + 1); }, { once: true });
+    f.src = f.dataset.src;
+})(0);
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.guide-step{display:flex;gap:16px;margin-bottom:18px}
+.guide-num{flex:0 0 38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1a3a5c,#2d5a8a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.guide-step h6{margin-bottom:4px;font-weight:700;color:#1a3a5c}
+.guide-step p{margin:0;color:#555;font-size:.95rem;line-height:1.7}
+.guide-tip{background:#fdf8ea;border-left:4px solid #c8a84b;padding:12px 16px;border-radius:8px;font-size:.92rem}
+.guide-nav a{display:block;padding:8px 12px;border-radius:8px;color:#1a3a5c;text-decoration:none;font-weight:500}
+.guide-nav a:hover{background:#f3f6fa}
+</style>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3 d-none d-lg-block">
+    <div class="admin-card guide-nav" style="position:sticky;top:90px;">
+        <small class="text-muted text-uppercase fw-600 d-block mb-2">Konteúdu</small>
+        <a href="#projetu"><i class="bi bi-folder2-open me-2"></i>Rai Projetu</a>
+        <a href="#cv"><i class="bi bi-file-earmark-person me-2"></i>Kria CV</a>
+        <a href="#pdf"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF</a>
+        <a href="#backup"><i class="bi bi-shield-check me-2"></i>Backup Dadus</a>
+    </div>
+  </div>
+  <div class="col-lg-9">
+    <div class="admin-card mb-4" id="projetu">
+        <h5 class="fw-bold mb-1"><i class="bi bi-folder2-open me-2" style="color:#c8a84b"></i>Oinsá rai projetu ne'ebé ita kria</h5>
+        <p class="text-muted mb-4">Kada projetu iha ninia pájina rasik (<code>/projetu/naran-projetu/</code>) ho deskrisaun, screenshot, link no file sira.</p>
+        <div class="guide-step"><div class="guide-num">1</div><div><h6>Loke menu "Rai Projetu Foun"</h6><p>Iha sidebar, seksaun <b>Projetu &amp; CV</b>, klik <b>Rai Projetu Foun</b>.</p></div></div>
+        <div class="guide-step"><div class="guide-num">2</div><div><h6>Hakerek informasaun</h6><p>Titulu, kategoria, status (Remata / La'o hela / Planu), teknolojia (fahe ho vírgula, ex: <code>Python, Django, PostgreSQL</code>), ita-nia papél, kliente no data hahú/remata. <b>Deskrisaun badak</b> mosu iha kartaun; <b>Konteúdu kompletu</b> mosu iha pájina detallu.</p></div></div>
+        <div class="guide-step"><div class="guide-num">3</div><div><h6>Hatama imajen no screenshot</h6><p>Imajen prinsipál ba kartaun, no screenshot barak iha <b>Galeria Projetu</b> (dada no hatún ka klik). Formatu: JPG, PNG, WEBP, GIF.</p></div></div>
+        <div class="guide-step"><div class="guide-num">4</div><div><h6>Upload file projetu</h6><p>Kódigu fonte (<code>.zip</code>, <code>.rar</code>), relatóriu (<code>.pdf</code>, <code>.docx</code>), aprezentasaun (<code>.pptx</code>), database (<code>.sql</code>) no seluk tan. Limite: <b>{{ max_mb }} MB</b> kada file. Kada file bele <b>Públiku</b> (vizitante bele download) ka <b>Privadu</b> (ita deit).</p></div></div>
+        <div class="guide-step"><div class="guide-num">5</div><div><h6>Link</h6><p>Link demo (website), GitHub no vídeo YouTube (sei mosu hanesan vídeo iha pájina detallu).</p></div></div>
+        <div class="guide-step"><div class="guide-num">6</div><div><h6>Hili vizibilidade</h6><p><b>Públiku</b> = mosu iha website. <b>Destaka</b> = mosu iha pájina prinsipál. <b>Hatama iha CV</b> = mosu iha CV ne'ebé sistema kria.</p></div></div>
+        <div class="guide-tip"><i class="bi bi-lightbulb-fill me-2" style="color:#c8a84b"></i>Projetu privadu (la públiku) di'ak atu rai traballu ne'ebé seidauk remata ka file ne'ebé ita la hakarak fahe — ita bele haree no download maibé vizitante lae.</div>
+        <a href="{% url 'dashboard:project_add' %}" class="btn btn-primary mt-3"><i class="bi bi-plus-circle me-2"></i>Rai Projetu Foun Agora</a>
+    </div>
+
+    <div class="admin-card mb-4" id="cv">
+        <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-person me-2" style="color:#c8a84b"></i>Oinsá kria CV iha sistema</h5>
+        <p class="text-muted mb-4">CV la presiza hakerek dala rua. Sistema foti dadus ne'ebé ita hatama ona iha portfolio no halo CV A4 ne'ebé pronto atu imprime.</p>
+        <div class="guide-step"><div class="guide-num">1</div><div><h6>Kompleta Perfil</h6><p>Iha <a href="{% url 'dashboard:profile' %}">Perfil</a>: naran, títulu, foto, kontaktu no dadus pesoál (data moris, nasionalidade...).</p></div></div>
+        <div class="guide-step"><div class="guide-num">2</div><div><h6>Hatama Experiénsia, Edukasaun no Habilidade</h6><p>Uza menu <a href="{% url 'dashboard:experience' %}">Experiénsia</a>, <a href="{% url 'dashboard:education' %}">Edukasaun</a> no <a href="{% url 'dashboard:skills' %}">Habilidade</a>. Dadus sira ne'e mosu iha website NO iha CV.</p></div></div>
+        <div class="guide-step"><div class="guide-num">3</div><div><h6>Loke "Kria CV"</h6><p>Iha <a href="{% url 'dashboard:cv' %}">Kria CV</a> ita haree progresu (%) no saida mak falta. Hatama <b>Lian</b>, <b>Sertifikadu</b> no <b>Referénsia</b> direta iha ne'ebá.</p></div></div>
+        <div class="guide-step"><div class="guide-num">4</div><div><h6>Identidade Pesoál</h6><p>Iha menu <a href="{% url 'dashboard:cv_identity' %}">Identidade Pesoál</a> hatama naran aman/inan, relijiaun, orijen (aldeia, suku, postu, munisípiu), tipu raan, nº BI, pasaporte no seluk. Marka <b>"Hatudu iha CV"</b> ba dadus ne'ebé ita hakarak mosu.</p></div></div>
+        <div class="guide-step"><div class="guide-num">5</div><div><h6>Hili template (10)</h6><p>Iha <a href="{% url 'dashboard:cv_templates' %}">Template CV</a> ita haree template 10: Klásiku, Modernu, Simples, Elegante, Ezekutivu, Kriativu, Minimalista, Profisionál, Timeline no Kompaktu. Klik <b>Uza template ne'e</b>.</p></div></div>
+        <div class="guide-step"><div class="guide-num">6</div><div><h6>Troka kór</h6><p>Iha <a href="{% url 'dashboard:cv_colors' %}">Kór CV</a> troka kór <b>background</b>, kór prinsipál, aksentu no letra, ka hili paleta pronta 12. Pré-vizualiza muda kedas.</p></div></div>
+        <div class="guide-step"><div class="guide-num">7</div><div><h6>Medida letra & pájina</h6><p>Iha <a href="{% url 'dashboard:cv_typography' %}">Letra & Pájina</a> troka medida letra (7–14 pt) no espasu (Kompaktu / Normál / Luan). Hili <b>"Obriga pájina ida"</b> atu CV hela iha pájina ida deit, ka klik <b>"Medida di'ak liu ba pájina 1"</b> atu sistema buka medida letra boot liu ne'ebé tama. Kaixa leten hatudu kedas CV pájina hira.</p></div></div>
+        <div class="guide-step"><div class="guide-num">8</div><div><h6>Kria asinatura</h6><p>Iha <a href="{% url 'dashboard:cv_signature' %}">Asinatura</a>: (1) <b>Hakerek</b> ho mouse ka dedu iha telefone, (2) <b>Tipu naran</b> no hili letra asinatura, ka (3) <b>Upload foto</b> asinatura iha papél (sistema hasai background mutin). Hatama mós fatin, data no deklarasaun.</p></div></div>
+        <div class="guide-step"><div class="guide-num">9</div><div><h6>Publika (opsionál)</h6><p>Marka <b>Publika CV</b> atu vizitante haree iha <code>/cv/</code>. Marka mós "Download CV uza CV ne'e" atu butaun Download CV iha portfolio loke CV foun ne'e.</p></div></div>
+    </div>
+
+    <div class="admin-card mb-4" id="pdf">
+        <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf me-2" style="color:#c8a84b"></i>Rai CV hanesan PDF</h5>
+        <ol class="mb-3" style="line-height:2">
+            <li>Klik <b>Download PDF</b> iha pájina Kria CV (ka iha pájina CV). Sistema kria file <code>CV_naran.pdf</code> A4 direta, ho kór no asinatura. La presiza hili opsaun ruma.</li>
+            <li>Se CV liu pájina ida uitoan deit, sistema hamenus letra uitoan atu tama iha pájina ida. Se CV naruk liu, sei sai pájina 2 ho kór sidebar kompletu.</li>
+            <li>Sistema uza <b>Microsoft Edge</b> (iha ona iha Windows) ka Google Chrome atu kria PDF. Se la hetan, janela imprime sei loke: hili <b>Save as PDF</b>, marka <b>Background graphics</b>, hasai marka <b>Headers and footers</b>, Margins = <b>None</b>.</li>
+        </ol>
+        <div class="guide-tip">Ita mós bele upload CV PDF ne'ebé ita halo ho Word iha <a href="{% url 'dashboard:profile' %}">Perfil</a>. Se "Download CV uza CV ne'e" la marka, website uza file upload ne'e.</div>
+    </div>
+
+    <div class="admin-card" id="backup">
+        <h5 class="fw-bold mb-3"><i class="bi bi-shield-check me-2" style="color:#c8a84b"></i>Backup dadus</h5>
+        <p class="mb-2">Rai kópia husi:</p>
+        <ul style="line-height:1.9">
+            <li><code>db.sqlite3</code> (SQLite) — ka <code>pg_dump</code> se uza PostgreSQL</li>
+            <li>Folder <code>uploads/</code> (foto, CV, file projetu)</li>
+        </ul>
+        <p class="mb-0 text-muted small">Backup ho Django: <code>python manage.py dumpdata --exclude contenttypes --exclude auth.permission -o backup.json</code></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

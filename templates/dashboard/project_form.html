@@ -1,0 +1,162 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.drop-zone { border: 2px dashed #d8dee6; border-radius: 14px; padding: 22px; text-align: center; color: #6b7280; transition: all .2s; cursor: pointer; background: #fafbfc; }
+.drop-zone.drag { border-color: var(--accent); background: rgba(200,168,75,0.07); color: var(--primary); }
+.drop-zone i { font-size: 2rem; color: var(--accent); }
+.pick-list { list-style: none; padding: 0; margin: 10px 0 0; font-size: .85rem; text-align: left; }
+.pick-list li { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; background: #f3f4f6; margin-bottom: 4px; }
+.shot-thumb { position: relative; border-radius: 10px; overflow: hidden; }
+.shot-thumb img { width: 100%; height: 90px; object-fit: cover; display: block; }
+.shot-thumb button { position: absolute; top: 4px; right: 4px; padding: 0 6px; }
+.file-line { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #f8f9fa; margin-bottom: 6px; }
+.file-line i.ft { font-size: 1.4rem; color: var(--primary); }
+.section-head { font-weight: 600; color: var(--primary); font-size: .95rem; margin: 6px 0 2px; display: flex; gap: 8px; align-items: center; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0 fw-600">{% if action == 'add' %}Hatama Projetu Foun{% else %}Edita Projetu{% endif %}</h6>
+    <div class="d-flex gap-2">
+        {% if project %}<a href="{% url 'core:project_detail' project.slug %}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye me-1"></i>Haree pájina</a>{% endif %}
+        <a href="{% url 'dashboard:projects' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-2"></i>Fila Ba Lista</a>
+    </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data" id="projectForm">
+    {% csrf_token %}
+    <input type="hidden" name="stay" id="stayField" value="0">
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="admin-card mb-4">
+                <div class="row g-4">
+                    <div class="col-md-8"><label class="form-label">Titulo Projetu *</label>
+                        <input type="text" class="form-control" name="title" required value="{{ project.title|default:'' }}" placeholder="Ex: Sistema Portofolio"></div>
+                    <div class="col-md-4"><label class="form-label">Status</label>
+                        <select class="form-select" name="status">{% for v, l in status_choices %}<option value="{{ v }}" {% if project.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+                    <div class="col-12"><label class="form-label">Deskrisaun Projetu (badak) *</label>
+                        <textarea class="form-control" name="description" rows="3" required placeholder="Deskreve ita nia projetu ne'e iha liña 2-3...">{{ project.description|default:'' }}</textarea></div>
+                    <div class="col-12"><label class="form-label">Dokumentasaun Kompletu <small class="text-muted">(objetivu, funsionalidade, oinsa instala, lisaun aprende)</small></label>
+                        <textarea class="form-control" name="content" rows="8" placeholder="Objetivu:&#10;- ...&#10;&#10;Funsionalidade prinsipál:&#10;- ...&#10;&#10;Oinsa instala / uza:&#10;1. ...">{{ project.content|default:'' }}</textarea></div>
+                    <div class="col-md-12"><label class="form-label">Teknolojia ne'ebé Uza</label>
+                        <input type="text" class="form-control" name="technology" value="{{ project.technology|default:'' }}" placeholder="Ex: Python, Django, PostgreSQL, Bootstrap">
+                        <small class="text-muted">Separa ho vírgula (,)</small></div>
+                    <div class="col-md-6"><label class="form-label">Link Demo (Opsional)</label>
+                        <input type="url" class="form-control" name="link" value="{{ project.link|default:'' }}" placeholder="https://..."></div>
+                    <div class="col-md-6"><label class="form-label">Link GitHub (Opsional)</label>
+                        <input type="url" class="form-control" name="github_link" value="{{ project.github_link|default:'' }}" placeholder="https://github.com/..."></div>
+                    <div class="col-md-6"><label class="form-label">Link Vídeo YouTube (Opsional)</label>
+                        <input type="url" class="form-control" name="video_link" value="{{ project.video_link|default:'' }}" placeholder="https://youtube.com/watch?v=..."></div>
+                    <div class="col-md-6"><label class="form-label">Kategoria</label>
+                        <select class="form-select" name="category">{% for v, l in category_choices %}<option value="{{ v }}" {% if project.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+                </div>
+            </div>
+
+            <!-- Screenshot -->
+            <div class="admin-card mb-4">
+                <div class="section-head"><i class="bi bi-images"></i> Screenshot / Foto Projetu</div>
+                <p class="small text-muted">Upload foto barak dala ida (JPG, PNG, WEBP). Sira mosu iha galeria pájina detallu projetu.</p>
+                {% if project and project.images.all %}
+                <div class="row g-2 mb-3">
+                    {% for im in project.images.all %}
+                    <div class="col-4 col-md-3 col-lg-2"><div class="shot-thumb">
+                        <img src="{{ im.image.url }}" alt="">
+                        <button type="button" class="btn btn-sm btn-danger" title="Hapus" onclick="confirmDelete('{% url 'dashboard:project_image_delete' im.pk %}', 'screenshot ne\'e')"><i class="bi bi-x"></i></button>
+                    </div></div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <label class="drop-zone d-block" data-input="screensInput">
+                    <i class="bi bi-cloud-arrow-up-fill d-block mb-1"></i>
+                    <b>Klik ka dada foto mai ne'e</b>
+                    <input type="file" name="screens" id="screensInput" accept="image/*" multiple hidden>
+                    <ul class="pick-list"></ul>
+                </label>
+            </div>
+
+            <!-- Ficheiru -->
+            <div class="admin-card mb-4">
+                <div class="section-head"><i class="bi bi-archive-fill"></i> Rai Ficheiru Projetu (kódigu, relatóriu, apresentasaun)</div>
+                <p class="small text-muted mb-2">Formatu: {{ allowed_files }} · Máximu {{ max_mb }} MB kada ficheiru. Ficheiru privadu só admin mak bele download.</p>
+                {% if project and project.files.all %}
+                <div class="mb-3">
+                    {% for f in project.files.all %}
+                    <div class="file-line">
+                        <i class="bi bi-{{ f.icon }} ft"></i>
+                        <div class="flex-grow-1 small"><a href="{{ f.file.url }}" target="_blank" class="fw-600 text-decoration-none">{{ f.title|default:f.file.name }}</a>
+                            <div class="text-muted">{{ f.extension|upper }} · {{ f.size_label }} · {{ f.created_at|date:"d/m/Y" }}</div></div>
+                        <button type="button" class="btn btn-sm {% if f.is_public %}btn-outline-success{% else %}btn-outline-secondary{% endif %}" title="Troka públiku/privadu"
+                                onclick="postTo('{% url 'dashboard:project_file_toggle' f.pk %}')">{% if f.is_public %}<i class="bi bi-globe"></i> Públiku{% else %}<i class="bi bi-lock-fill"></i> Privadu{% endif %}</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{% url 'dashboard:project_file_delete' f.pk %}', '{{ f.title|default:'ficheiru'|escapejs }}')"><i class="bi bi-trash-fill"></i></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <label class="drop-zone d-block" data-input="filesInput">
+                    <i class="bi bi-file-earmark-zip-fill d-block mb-1"></i>
+                    <b>Klik ka dada ficheiru mai ne'e</b> <span class="d-block small">ex: projetu.zip, relatoriu.pdf, apresentasaun.pptx, database.sql</span>
+                    <input type="file" name="files" id="filesInput" multiple hidden>
+                    <ul class="pick-list"></ul>
+                </label>
+                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="files_public" id="filesPublic"><label class="form-check-label small" for="filesPublic">Ficheiru foun sira bele download husi públiku</label></div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="admin-card mb-4">
+                <div class="section-head mb-3"><i class="bi bi-image"></i> Foto Kapa (Opsional)</div>
+                {% if project.image %}
+                <div class="mb-2"><img src="{{ project.image.url }}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;" alt=""><small class="text-muted d-block mt-1">Foto agora. Upload foun hodi troka.</small></div>
+                {% endif %}
+                <input type="file" class="form-control" name="image" accept="image/*" onchange="previewImage(this, 'imgPreview')">
+                <img id="imgPreview" src="" style="display:none;width:100%;max-height:160px;object-fit:cover;margin-top:10px;border-radius:10px;" alt="">
+            </div>
+            <div class="admin-card mb-4">
+                <div class="section-head mb-3"><i class="bi bi-info-circle-fill"></i> Detallu</div>
+                <div class="mb-3"><label class="form-label">Ha'u-nia papél</label><input type="text" class="form-control" name="role" value="{{ project.role|default:'' }}" placeholder="Ex: Full Stack Developer"></div>
+                <div class="mb-3"><label class="form-label">Kliente / Institusaun</label><input type="text" class="form-control" name="client" value="{{ project.client|default:'' }}" placeholder="Ex: UNTL"></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label">Data hahú</label><input type="date" class="form-control" name="start_date" value="{{ project.start_date|date:'Y-m-d' }}"></div>
+                    <div class="col-6"><label class="form-label">Data remata</label><input type="date" class="form-control" name="end_date" value="{{ project.end_date|date:'Y-m-d' }}"></div>
+                </div>
+                <div class="mb-3"><label class="form-label">Orden (ki'ik = uluk)</label><input type="number" min="0" class="form-control" name="order" value="{{ project.order|default:0 }}"></div>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_public" id="isPublic" {% if not project or project.is_public %}checked{% endif %}><label class="form-check-label" for="isPublic">Hatudu ba públiku</label></div>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" {% if not project or project.is_featured %}checked{% endif %}><label class="form-check-label" for="isFeatured">Destaka iha pájina prinsipál</label></div>
+                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="show_in_cv" id="inCv" {% if not project or project.show_in_cv %}checked{% endif %}><label class="form-check-label" for="inCv">Hatama iha CV</label></div>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save-fill me-2"></i>{% if action == 'add' %}Hatama Projetu{% else %}Salva Mudansa{% endif %}</button>
+                <button type="submit" class="btn btn-outline-primary" onclick="document.getElementById('stayField').value='1'"><i class="bi bi-save me-2"></i>Salva no kontinua edita</button>
+                <a href="{% url 'dashboard:projects' %}" class="btn btn-outline-secondary">Kansela</a>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+function postTo(url) { const f = document.getElementById('deleteForm'); f.action = url; f.submit(); }
+// Drop zone: klik / drag & drop ficheiru barak, hatudu lista
+document.querySelectorAll('.drop-zone').forEach(z => {
+    const input = document.getElementById(z.dataset.input);
+    const list = z.querySelector('.pick-list');
+    const render = () => {
+        list.innerHTML = '';
+        Array.from(input.files).forEach(f => {
+            const li = document.createElement('li');
+            const n = document.createElement('span'); n.textContent = f.name;
+            const sz = document.createElement('span'); sz.textContent = (f.size / 1048576).toFixed(1) + ' MB';
+            li.append(n, sz); list.appendChild(li);
+        });
+    };
+    input.addEventListener('change', render);
+    ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('drag'); }));
+    z.addEventListener('drop', e => { input.files = e.dataTransfer.files; render(); });
+});
+document.getElementById('projectForm').addEventListener('submit', e => {
+    const btns = e.target.querySelectorAll('button[type=submit]');
+    setTimeout(() => btns.forEach(b => b.disabled = true), 0);
+});
+</script>
+{% endblock %}

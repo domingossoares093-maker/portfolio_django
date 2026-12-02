@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+{% if action == 'list' %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0 fw-600">Galeria Foto ({{ items|length }})</h6>
+    <a href="{% url 'dashboard:gallery_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-2"></i>Hatama Foto</a>
+</div>
+<div class="row g-3">
+{% for img in items %}
+<div class="col-lg-2 col-md-3 col-4">
+    <div class="admin-card p-2">
+        <img src="{{ img.image.url }}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:8px;" alt="" loading="lazy">
+        <p class="small fw-500 mb-1 text-truncate">{{ img.title|default:"Untitled" }}</p>
+        <div class="d-flex gap-1">
+            <a href="{% url 'dashboard:gallery_edit' img.pk %}" class="btn btn-xs btn-outline-primary" style="font-size:0.75rem;padding:2px 8px;"><i class="bi bi-pencil-fill"></i></a>
+            <button class="btn btn-xs btn-outline-danger" style="font-size:0.75rem;padding:2px 8px;" onclick="confirmDelete('{% url 'dashboard:delete' 'gallery' img.pk %}', 'foto ne\'e')"><i class="bi bi-trash-fill"></i></button>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-12"><div class="admin-card text-center py-5 text-muted"><i class="bi bi-images fs-1 d-block mb-3"></i>Galeria sei mamuk.</div></div>
+{% endfor %}
+</div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0">{% if action == 'add' %}Hatama Foto Foun{% else %}Edita Foto{% endif %}</h6>
+    <a href="{% url 'dashboard:gallery' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-2"></i>Fila</a>
+</div>
+<div class="admin-card" style="max-width:550px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-12"><label class="form-label">Titulo Foto</label>
+                <input type="text" class="form-control" name="title" value="{{ item.title|default:'' }}" placeholder="Ex: Graduasaun 2023"></div>
+            <div class="col-md-6"><label class="form-label">Kategoria</label>
+                <select class="form-select" name="category">{% for c in categories %}<option {% if item.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+            <div class="col-12"><label class="form-label">Deskrisaun</label>
+                <textarea class="form-control" name="description" rows="2">{{ item.description|default:'' }}</textarea></div>
+            <div class="col-12">
+                <label class="form-label">Foto {% if action == 'add' %}*{% endif %}</label>
+                {% if item.image %}<div class="mb-2"><img src="{{ item.image.url }}" style="height:80px;border-radius:8px;" alt=""></div>{% endif %}
+                <input type="file" class="form-control" name="image" accept="image/*" {% if action == 'add' %}required{% endif %} onchange="previewImage(this,'imgPrev')">
+                <img id="imgPrev" src="" style="display:none;height:80px;margin-top:8px;border-radius:8px;" alt="">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-save-fill me-2"></i>Salva</button>
+                <a href="{% url 'dashboard:gallery' %}" class="btn btn-outline-secondary">Kansela</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

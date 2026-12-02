@@ -1,0 +1,74 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt" class="tpl-{{ tpl }} lay-{{ layout }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV — {{ p.name|default:"Portfolio" }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #e9e5dc; padding: 24px 12px 60px; font-family: 'DM Sans', sans-serif; }
+        .cv-toolbar { max-width: 210mm; margin: 0 auto 16px; display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+        .cv-toolbar a, .cv-toolbar button { border: 0; border-radius: 50px; padding: 10px 22px; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 14px; font-family: inherit; }
+        .tb-back { background: #fff; color: #1a3a5c; }
+        .tb-print { background: #c8a84b; color: #0d1f35; }
+        .tb-hint { width: 100%; font-size: 12.5px; color: #6b6b6b; }
+        @media print { .cv-toolbar { display: none !important; } }
+    </style>
+</head>
+<body{% if pdf_mode %} class="cv-embed"{% elif request.GET.embed == '1' %} class="cv-embed" style="padding:12px 0;overflow-x:hidden;"{% endif %}>
+    {% if not pdf_mode and request.GET.embed != '1' %}<div class="cv-toolbar">
+        <a class="tb-back" href="{% if public %}{% url 'core:index' %}{% else %}{% url 'dashboard:cv' %}{% endif %}">← Fila</a>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="tb-print" href="{% if public %}{% url 'core:cv_pdf' %}{% else %}{% url 'dashboard:cv_pdf' %}{% if request.GET.template %}?template={{ request.GET.template|urlencode }}{% endif %}{% endif %}">⬇ Download PDF</a>
+            <button class="tb-back" onclick="window.print()">🖨 Imprime</button>
+        </span>
+        <div class="tb-hint">"Download PDF" kria file PDF A4 direta. Se uza "Imprime": hili <b>Save as PDF</b>, marka <b>Background graphics</b> no hasai marka <b>Headers and footers</b>.</div>
+    </div>{% endif %}
+    {% include "public/_cv_document.html" %}
+    <script>
+    // Ajusta ba pájina ida tuir menu "Letra & Pájina":
+    //  auto = hamenus uitoan (to'o 18%) se liu pájina ida uitoan deit
+    //  one  = hamenus letra to'o tama (minimu 55%)
+    //  off  = la ajusta
+    function fitOnePage() {
+        const doc = document.getElementById('cvDocument');
+        if (!doc || doc.offsetWidth < 760) return;            // ekran ki'ik: la halo
+        const mode = doc.dataset.fit || 'auto';
+        const A4 = 297 * 96 / 25.4 - 24;   // ~6mm seguransa (asinatura / pájina okos)
+        const natural = () => { doc.style.minHeight = '0'; const h = doc.scrollHeight; doc.style.minHeight = ''; return h; };
+        doc.style.zoom = 1;                                    // sukat ho medida loloos (la ho zoom pré-vizualiza)
+        doc.style.setProperty('--fit', 1);
+        const h0 = natural();
+        let f = 1;
+        if (mode !== 'off' && h0 > A4 && (mode === 'one' || h0 <= A4 * 1.25)) {
+            const min = mode === 'one' ? 0.55 : 0.82;
+            while (natural() > A4 && f > min) { f = +(f - 0.01).toFixed(2); doc.style.setProperty('--fit', f); }
+            if (mode === 'auto' && natural() > A4) { f = 1; doc.style.setProperty('--fit', 1); }
+        }
+        const h = natural();
+        const fits = h <= A4;
+        window.CV_METRICS = { fit: f, fits, pages: fits ? 1 : Math.max(2, Math.ceil(h / (A4 + 24))), natural: h0 };
+    }
+    fitOnePage();
+    // Kalkula fali bainhira pájina no letra (web font) remata karrega, depois haruka rezultadu dala ida deit
+    window.addEventListener('load', () => {
+        const done = () => {
+            fitOnePage(); window.fitZoom && window.fitZoom();
+            if (window.parent !== window) window.parent.postMessage({ type: 'cv-metrics', ...window.CV_METRICS }, location.origin);
+        };
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(done);
+    });
+    </script>
+    {% if not pdf_mode and request.GET.embed == '1' %}<script>
+    // Pré-vizualiza iha iframe: hamenus pájina A4 tomak atu tama iha luan iframe
+    (window.fitZoom = function fit() {
+        const doc = document.getElementById('cvDocument'); if (!doc) return;
+        doc.style.zoom = 1;
+        const z = Math.min(1, (window.innerWidth - 16) / doc.offsetWidth);
+        doc.style.zoom = z;
+        window.addEventListener('resize', fit, { once: true });
+    })();
+    </script>{% endif %}
+    {% if not pdf_mode and request.GET.print == '1' %}<script>window.addEventListener('load', () => setTimeout(() => window.print(), 600));</script>{% endif %}
+</body>
+</html>

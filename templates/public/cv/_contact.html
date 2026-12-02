@@ -1,0 +1,8 @@
+<ul class="cv-contact">
+    {% if p.phone %}<li><span class="ci">☎</span><span>{{ p.phone }}</span></li>{% endif %}
+    {% if p.email %}<li><span class="ci">✉</span><span>{{ p.email }}</span></li>{% endif %}
+    {% if p.address %}<li><span class="ci">⌂</span><span>{{ p.address }}</span></li>{% endif %}
+    {% if p.linkedin %}<li><span class="ci">in</span><span>{{ p.linkedin|cut:'https://'|cut:'http://'|cut:'www.' }}</span></li>{% endif %}
+    {% if p.github %}<li><span class="ci">⌥</span><span>{{ p.github|cut:'https://'|cut:'http://'|cut:'www.' }}</span></li>{% endif %}
+    {% if p.website %}<li><span class="ci">⊕</span><span>{{ p.website|cut:'https://'|cut:'http://' }}</span></li>{% endif %}
+</ul>

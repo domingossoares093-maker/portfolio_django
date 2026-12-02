@@ -1,0 +1,12 @@
+{% if cfg.show_languages and languages %}
+<section class="cv-sec">
+    <h3 class="cv-sec-title">Lian</h3>
+    <div class="cv-sec-body">
+    {% if tpl == 'simple' or tpl == 'minimal' or tpl == 'elegant' %}
+        {% for l in languages %}{{ l.name }} ({{ l.get_level_display }}){% if not forloop.last %} · {% endif %}{% endfor %}
+    {% else %}
+        {% for l in languages %}<div class="cv-skill-name">{{ l.name }} <small class="cv-lvl">— {{ l.get_level_display }}</small></div><div class="cv-bar"><div style="width: {{ l.percent }}%;"></div></div>{% endfor %}
+    {% endif %}
+    </div>
+</section>
+{% endif %}

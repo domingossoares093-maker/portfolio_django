@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+{% if action == 'list' %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6 class="mb-0">Lista Experiénsia</h6>
+    <a href="{% url 'dashboard:experience_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-2"></i>Hatama</a>
+</div>
+<div class="admin-card"><div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>Kompañia</th><th>Pozisaun</th><th>Periodu</th><th>Status</th><th>Asaun</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+        <tr>
+            <td class="fw-500">{{ r.company }}</td>
+            <td>{{ r.position }}</td>
+            <td><small>{{ r.start_date|date:"M Y" }} - {% if r.is_current %}Agora{% elif r.end_date %}{{ r.end_date|date:"M Y" }}{% endif %}</small></td>
+            <td><span class="badge {% if r.is_current %}bg-success{% else %}bg-secondary{% endif %}">{% if r.is_current %}Agora{% else %}Remata{% endif %}</span></td>
+            <td>
+                <a href="{% url 'dashboard:experience_edit' r.pk %}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil-fill"></i></a>
+                <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{% url 'dashboard:delete' 'experience' r.pk %}','{{ r.company|escapejs }}')"><i class="bi bi-trash-fill"></i></button>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="text-center py-4 text-muted">Sei mamuk. Hatama experiénsia foun.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h6>{% if action == 'add' %}Hatama Experiénsia Foun{% else %}Edita Experiénsia{% endif %}</h6>
+    <a href="{% url 'dashboard:experience' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-2"></i>Fila</a>
+</div>
+<div class="admin-card" style="max-width:650px;">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Kompañia / Organizasaun *</label>
+                <input type="text" class="form-control" name="company" required value="{{ item.company|default:'' }}"></div>
+            <div class="col-md-6"><label class="form-label">Pozisaun / Funsaun *</label>
+                <input type="text" class="form-control" name="position" required value="{{ item.position|default:'' }}"></div>
+            <div class="col-md-5"><label class="form-label">Data Hahu</label>
+                <input type="date" class="form-control" name="start_date" value="{{ item.start_date|date:'Y-m-d' }}"></div>
+            <div class="col-md-5"><label class="form-label">Data Remata</label>
+                <input type="date" class="form-control" name="end_date" id="endDate" value="{{ item.end_date|date:'Y-m-d' }}"></div>
+            <div class="col-md-2 d-flex align-items-end pb-1">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_current" id="isCurrent" {% if item.is_current %}checked{% endif %}>
+                    <label class="form-check-label small" for="isCurrent">Agora</label>
+                </div>
+            </div>
+            <div class="col-12"><label class="form-label">Deskrisaun</label>
+                <textarea class="form-control" name="description" rows="3">{{ item.description|default:'' }}</textarea></div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-save-fill me-2"></i>Salva</button>
+                <a href="{% url 'dashboard:experience' %}" class="btn btn-outline-secondary">Kansela</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+// "Agora" marka → data remata la presiza
+const cur = document.getElementById('isCurrent'), end = document.getElementById('endDate');
+if (cur && end) { const sync = () => { end.disabled = cur.checked; if (cur.checked) end.value = ''; }; cur.addEventListener('change', sync); sync(); }
+</script>
+{% endblock %}

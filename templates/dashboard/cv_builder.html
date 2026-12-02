@@ -1,0 +1,178 @@
+{% extends "dashboard/base.html" %}
+{% block extra_css %}
+<style>
+.cv-step{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #eee;font-size:.95rem}
+.cv-step:last-child{border-bottom:none}
+.cv-step i{font-size:1.15rem}
+.tpl-card{border:2px solid #e3e7ec;border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:.2s;height:100%}
+.tpl-card:hover{border-color:#c8a84b}
+.tpl-input:checked + .tpl-card{border-color:#1a3a5c;background:#f3f6fa;box-shadow:0 4px 14px rgba(26,58,92,.15)}
+.tpl-thumb{height:90px;border-radius:6px;margin-bottom:8px;display:flex;overflow:hidden;border:1px solid #ddd;background:#fff}
+.mini-list li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f1f1}
+.mini-list li:last-child{border-bottom:none}
+.cv-link-card{display:flex;align-items:center;gap:10px;border:1px solid #e3e7ec;border-radius:12px;padding:10px 12px;text-decoration:none;color:#1a3a5c;transition:.2s;height:100%}
+.cv-link-card:hover{border-color:#c8a84b;background:#fdf8ea}
+.cv-link-card i{font-size:1.4rem;color:#c8a84b}
+.cv-link-card small{display:block;color:#6b7280;font-size:.75rem}
+.cv-link-card strong{font-size:.88rem}
+.sw-row{display:flex}.sw-row span{width:14px;height:28px;border:1px solid #ddd}
+.sw-row span:first-child{border-radius:6px 0 0 6px}.sw-row span:last-child{border-radius:0 6px 6px 0}
+.preview-frame{width:100%;height:720px;border:1px solid #e3e7ec;border-radius:10px;background:#f5f5f5}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h6 class="mb-1 fw-600">Kria no Jere Ita-nia CV</h6>
+        <small class="text-muted">CV ne'e foti automátiku husi Perfil, Experiénsia, Edukasaun, Habilidade no Projetu. Hatama dadus iha ne'ebá, depois mai fali iha ne'e.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard:cv_preview' %}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye me-1"></i>Haree CV</a>
+        <a href="{% url 'dashboard:cv_pdf' %}" class="btn btn-primary btn-sm" id="btnPdf"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+    </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <!-- PROGRESU -->
+    <div class="admin-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0"><i class="bi bi-list-check me-2"></i>Kompletu CV</h6>
+            <strong style="color:#1a3a5c">{{ progress }}%</strong>
+        </div>
+        <div class="progress mb-3" style="height:10px;border-radius:50px;">
+            <div class="progress-bar" style="width:{{ progress }}%;background:linear-gradient(90deg,#1a3a5c,#c8a84b)"></div>
+        </div>
+        {% for label, done, url_name in checks %}
+        <div class="cv-step">
+            {% if done %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %}
+            <span class="flex-grow-1 {% if not done %}text-muted{% endif %}">{{ label }}</span>
+            {% if not done and url_name %}<a href="{% url url_name %}" class="btn btn-sm btn-outline-secondary py-0">Hatama</a>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- KONFIGURASAUN -->
+    <div class="admin-card mb-4" id="settings">
+        <h6 class="mb-3"><i class="bi bi-sliders me-2"></i>Konfigurasaun CV</h6>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="settings"><input type="hidden" name="anchor" value="settings">
+            <div class="row g-2 mb-3">
+                <div class="col-6"><a href="{% url 'dashboard:cv_templates' %}" class="cv-link-card"><i class="bi bi-grid-3x3-gap-fill"></i><div><small>Template</small><strong>{{ template_label }}</strong></div></a></div>
+                <div class="col-6"><a href="{% url 'dashboard:cv_colors' %}" class="cv-link-card"><span class="sw-row"><span style="background:{{ cfg.primary_color }}"></span><span style="background:{{ cfg.accent_color }}"></span><span style="background:{{ cfg.bg_color }}"></span></span><div><small>Kór</small><strong>Troka kór</strong></div></a></div>
+                <div class="col-6"><a href="{% url 'dashboard:cv_typography' %}" class="cv-link-card"><i class="bi bi-fonts"></i><div><small>Letra & Pájina</small><strong>{{ cfg.font_size|floatformat:"-2" }} pt{% if cfg.fit_mode == 'one' %} · pájina 1{% endif %}</strong></div></a></div>
+                <div class="col-6"><a href="{% url 'dashboard:cv_identity' %}" class="cv-link-card"><i class="bi bi-person-vcard-fill"></i><div><small>Identidade</small><strong>Dadus pesoál</strong></div></a></div>
+                <div class="col-6"><a href="{% url 'dashboard:cv_signature' %}" class="cv-link-card"><i class="bi bi-pen-fill"></i><div><small>Asinatura</small><strong>{% if cfg.signature %}Iha ona ✓{% else %}Kria asinatura{% endif %}</strong></div></a></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-12"><label class="form-label">Projetu máximu iha CV</label>
+                    <input type="number" class="form-control" name="max_projects" min="0" max="20" value="{{ cfg.max_projects }}"></div>
+                <div class="col-12"><label class="form-label">Rezumu profisionál</label>
+                    <textarea class="form-control" name="summary" rows="4" placeholder="Mamuk = uza Bio husi Perfil">{{ cfg.summary }}</textarea></div>
+                <div class="col-12">
+                    <label class="form-label">Seksaun ne'ebé atu hatudu</label>
+                    <div class="row">
+                    {% with c=cfg %}
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_photo" id="c1" {% if c.show_photo %}checked{% endif %}><label class="form-check-label" for="c1">Foto</label></div></div>
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_skills" id="c3" {% if c.show_skills %}checked{% endif %}><label class="form-check-label" for="c3">Habilidade</label></div></div>
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_projects" id="c4" {% if c.show_projects %}checked{% endif %}><label class="form-check-label" for="c4">Projetu</label></div></div>
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_languages" id="c5" {% if c.show_languages %}checked{% endif %}><label class="form-check-label" for="c5">Lian</label></div></div>
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_certifications" id="c6" {% if c.show_certifications %}checked{% endif %}><label class="form-check-label" for="c6">Sertifikadu</label></div></div>
+                    <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_references" id="c7" {% if c.show_references %}checked{% endif %}><label class="form-check-label" for="c7">Referénsia</label></div></div>
+                    {% endwith %}
+                    </div>
+                </div>
+                <div class="col-12 pt-2 border-top">
+                    <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="public_cv" id="pub" {% if cfg.public_cv %}checked{% endif %}>
+                        <label class="form-check-label" for="pub">Publika CV iha website (<code>/cv/</code>)</label></div>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="use_generated_cv" id="gen" {% if cfg.use_generated_cv %}checked{% endif %}>
+                        <label class="form-check-label" for="gen">Butaun "Download CV" iha portfolio uza CV ne'e (la'ós PDF upload)</label></div>
+                </div>
+                <div class="col-12"><button class="btn btn-primary w-100"><i class="bi bi-save-fill me-2"></i>Rai Konfigurasaun</button></div>
+            </div>
+        </form>
+    </div>
+
+    <!-- LIAN -->
+    <div class="admin-card mb-4" id="languages">
+        <h6 class="mb-3"><i class="bi bi-translate me-2"></i>Lian</h6>
+        <ul class="list-unstyled mini-list mb-3">
+            {% for l in languages %}
+            <li><span><strong>{{ l.name }}</strong> <small class="text-muted">— {{ l.get_level_display }}</small></span>
+                <button class="btn btn-sm btn-outline-danger py-0" onclick="confirmDelete('{% url 'dashboard:delete' 'language' l.pk %}','{{ l.name|escapejs }}')"><i class="bi bi-x-lg"></i></button></li>
+            {% empty %}<li class="text-muted small">Seidauk iha lian. Ex: Tetun, Portugés, Inglés, Indonézia.</li>{% endfor %}
+        </ul>
+        <form method="POST" class="row g-2">
+            {% csrf_token %}<input type="hidden" name="action" value="add_language"><input type="hidden" name="anchor" value="languages">
+            <div class="col-6"><input class="form-control form-control-sm" name="name" placeholder="Lian" required></div>
+            <div class="col-4"><select class="form-select form-select-sm" name="level">{% for k, v in level_choices %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+            <div class="col-2"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg"></i></button></div>
+        </form>
+    </div>
+
+    <!-- SERTIFIKADU -->
+    <div class="admin-card mb-4" id="certifications">
+        <h6 class="mb-3"><i class="bi bi-award me-2"></i>Sertifikadu / Formasaun</h6>
+        <ul class="list-unstyled mini-list mb-3">
+            {% for c in certifications %}
+            <li><span><strong>{{ c.name }}</strong><br><small class="text-muted">{{ c.issuer }}{% if c.year %} · {{ c.year }}{% endif %}{% if c.file %} · <a href="{{ c.file.url }}" target="_blank">haree</a>{% endif %}</small></span>
+                <button class="btn btn-sm btn-outline-danger py-0" onclick="confirmDelete('{% url 'dashboard:delete' 'certification' c.pk %}','{{ c.name|escapejs }}')"><i class="bi bi-x-lg"></i></button></li>
+            {% empty %}<li class="text-muted small">Seidauk iha sertifikadu.</li>{% endfor %}
+        </ul>
+        <form method="POST" enctype="multipart/form-data" class="row g-2">
+            {% csrf_token %}<input type="hidden" name="action" value="add_certification"><input type="hidden" name="anchor" value="certifications">
+            <div class="col-12"><input class="form-control form-control-sm" name="name" placeholder="Naran sertifikadu" required></div>
+            <div class="col-8"><input class="form-control form-control-sm" name="issuer" placeholder="Institusaun"></div>
+            <div class="col-4"><input class="form-control form-control-sm" name="year" type="number" placeholder="Tinan" min="1950" max="2100"></div>
+            <div class="col-9"><input class="form-control form-control-sm" name="file" type="file" accept=".pdf,image/*"></div>
+            <div class="col-3"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg"></i></button></div>
+        </form>
+    </div>
+
+    <!-- REFERENSIA -->
+    <div class="admin-card" id="references">
+        <h6 class="mb-3"><i class="bi bi-person-lines-fill me-2"></i>Referénsia</h6>
+        <ul class="list-unstyled mini-list mb-3">
+            {% for r in references %}
+            <li><span><strong>{{ r.name }}</strong><br><small class="text-muted">{{ r.position }}{% if r.organization %}, {{ r.organization }}{% endif %}{% if r.phone %} · {{ r.phone }}{% endif %}</small></span>
+                <button class="btn btn-sm btn-outline-danger py-0" onclick="confirmDelete('{% url 'dashboard:delete' 'reference' r.pk %}','{{ r.name|escapejs }}')"><i class="bi bi-x-lg"></i></button></li>
+            {% empty %}<li class="text-muted small">Seidauk iha referénsia.</li>{% endfor %}
+        </ul>
+        <form method="POST" class="row g-2">
+            {% csrf_token %}<input type="hidden" name="action" value="add_reference"><input type="hidden" name="anchor" value="references">
+            <div class="col-12"><input class="form-control form-control-sm" name="name" placeholder="Naran" required></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="position" placeholder="Pozisaun"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="organization" placeholder="Organizasaun"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="phone" placeholder="Telefone"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="email" type="email" placeholder="Email"></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Hatama Referénsia</button></div>
+        </form>
+    </div>
+  </div>
+
+  <!-- PRE-VIZUALIZA -->
+  <div class="col-lg-7">
+    <div class="admin-card" style="position:sticky;top:90px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0"><i class="bi bi-display me-2"></i>Pré-vizualiza</h6>
+            <select class="form-select form-select-sm" id="tplSwitch" style="width:auto">
+                {% for key, label in templates %}<option value="{{ key }}" {% if cfg.template == key %}selected{% endif %}>{{ forloop.counter }}. {{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <iframe id="cvFrame" class="preview-frame" src="{% url 'dashboard:cv_preview' %}?embed=1" title="CV preview"></iframe>
+        <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Lista leten troka template só ba haree deit. Atu rai, loke menu <b>Template CV</b>.</small>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('btnPdf').addEventListener('click', () => {
+    Swal.fire({ title: 'Kria PDF...', text: 'Hein segundu balun', allowOutsideClick: false, timer: 7000, didOpen: () => Swal.showLoading() });
+});
+document.getElementById('tplSwitch').addEventListener('change', e => {
+    document.getElementById('cvFrame').src = "{% url 'dashboard:cv_preview' %}?embed=1&template=" + e.target.value;
+});
+</script>
+{% endblock %}

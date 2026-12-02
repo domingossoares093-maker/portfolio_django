@@ -1,0 +1,924 @@
+{% load static portfolio_extras %}<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.name|default:"Portfolio" }} - Portfolio</title>
+    <meta name="description" content="{{ profile.title|default:'' }} — {{ profile.bio|default:''|truncatechars:150 }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --accent: #c8a84b;
+            --light: #f8f5f0;
+            --dark: #0d1f35;
+            --text: #2c3e50;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--light); overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        /* NAVBAR */
+        .navbar { 
+            background: transparent !important; 
+            padding: 20px 0; 
+            position: fixed; 
+            width: 100%; 
+            top: 0; 
+            z-index: 1050; 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .navbar.scrolled { 
+            background: rgba(13, 31, 53, 0.85) !important; 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 0; 
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        .navbar-brand { 
+            font-family: 'Playfair Display', serif; 
+            color: var(--accent) !important; 
+            font-size: 1.6rem; 
+            font-weight: 900; 
+            transition: all 0.3s;
+        }
+        .navbar.scrolled .navbar-brand { font-size: 1.4rem; }
+        
+        .nav-link { 
+            color: rgba(255,255,255,0.8) !important; 
+            font-weight: 600; 
+            padding: 8px 0 !important; 
+            margin: 0 15px !important;
+            transition: all 0.3s; 
+            font-size: 0.85rem; 
+            letter-spacing: 1px; 
+            text-transform: uppercase;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .nav-link:hover, .nav-link.active { 
+            color: var(--accent) !important; 
+        }
+
+        /* MATRIX ANIMATION */
+        .matrix-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        #hero .container, #about .container, #skills .container, #education .container, #family .container { position: relative; z-index: 1; }
+
+        /* HERO */
+        #hero { min-height: 100vh; background: linear-gradient(135deg, rgba(13, 31, 53, 0.85) 0%, rgba(26, 58, 92, 0.8) 100%), url('{% get_media_prefix %}background.jpg') no-repeat center center/cover; display: flex; align-items: center; position: relative; overflow: hidden; padding-top: 80px; }
+        #hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(200,168,75,0.15) 0%, transparent 70%); border-radius: 50%; }
+        #hero::after { content: ''; position: absolute; bottom: -100px; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(200,168,75,0.08) 0%, transparent 70%); border-radius: 50%; }
+        .hero-title { font-size: clamp(2.5rem, 5vw, 4rem); color: white; font-weight: 900; line-height: 1.1; }
+        .hero-title span { color: var(--accent); }
+        .hero-subtitle { color: rgba(255,255,255,0.7); font-size: 1.15rem; font-weight: 300; letter-spacing: 1px; }
+        .hero-photo { width: 280px; height: 280px; object-fit: cover; border-radius: 50%; border: 6px solid var(--accent); box-shadow: 0 0 60px rgba(200,168,75,0.3); }
+        .hero-photo-placeholder { width: 280px; height: 280px; border-radius: 50%; border: 6px solid var(--accent); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 6rem; color: var(--accent); }
+        .btn-gold { background: var(--accent); color: var(--dark); font-weight: 600; padding: 12px 32px; border-radius: 50px; border: none; text-decoration: none; display: inline-block; transition: all 0.3s; letter-spacing: 0.5px; }
+        .btn-gold:hover { background: #e0bf5a; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(200,168,75,0.4); color: var(--dark); }
+        .btn-outline-gold { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; padding: 10px 30px; border-radius: 50px; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-outline-gold:hover { background: var(--accent); color: var(--dark); }
+
+        /* SECTIONS */
+        section { padding: 90px 0; }
+        .section-title { font-size: 2.5rem; color: var(--primary); font-weight: 900; margin-bottom: 10px; }
+        .section-subtitle { color: var(--accent); font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+        .divider { width: 60px; height: 4px; background: var(--accent); margin: 15px 0 40px; border-radius: 2px; }
+
+        /* ABOUT */
+        #about { background: white; }
+        .about-card { background: var(--light); border-radius: 16px; padding: 30px; text-align: center; border: 1px solid rgba(200,168,75,0.2); transition: all 0.3s; }
+        .about-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(26,58,92,0.12); border-color: var(--accent); }
+        .about-card i { font-size: 2.5rem; color: var(--accent); margin-bottom: 15px; }
+
+        /* SKILLS */
+        #skills { background: var(--light); position: relative; }
+        .skill-item { 
+            background: white; 
+            border-radius: 16px; 
+            padding: 25px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); 
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .skill-item:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 12px 40px rgba(26,58,92,0.12);
+            border-color: var(--accent);
+        }
+        .skill-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .skill-name { font-weight: 700; color: var(--primary); font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+        .skill-name i { color: var(--accent); font-size: 1.2rem; }
+        .skill-percentage { font-weight: 800; color: var(--accent); font-family: 'Playfair Display', serif; }
+        
+        .skill-bar { 
+            background: #eee; 
+            border-radius: 50px; 
+            height: 8px; 
+            overflow: hidden; 
+            position: relative;
+        }
+        .skill-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--primary), var(--accent), #e0bf5a); 
+            background-size: 200% 100%;
+            border-radius: 50px; 
+            width: 0%; 
+            transition: width 1.5s cubic-bezier(0.1, 0.5, 0.2, 1);
+            animation: gradientMove 3s linear infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* PROJECTS */
+        #projects { background: white; }
+        .project-card { border-radius: 16px; overflow: hidden; box-shadow: 0 5px 25px rgba(0,0,0,0.08); transition: all 0.3s; border: none; height: 100%; }
+        .project-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(26,58,92,0.15); }
+        .project-img { height: 200px; object-fit: cover; width: 100%; }
+        .project-img-placeholder { height: 200px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 4rem; color: white; }
+        .badge-tech { background: rgba(26,58,92,0.08); color: var(--primary); padding: 4px 12px; border-radius: 50px; font-size: 0.78rem; font-weight: 500; margin: 2px; display: inline-block; }
+
+        /* EDUCATION GRID */
+        .education-grid { display: flex; flex-direction: column; gap: 20px; }
+        .edu-card { background: white; border-radius: 16px; padding: 0; overflow: hidden; display: flex; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 5px 15px rgba(0,0,0,0.04); }
+        .edu-card:hover { transform: translateX(10px); box-shadow: 0 10px 30px rgba(26,58,92,0.1); border-color: var(--accent); }
+        .edu-card-image { width: 100px; min-width: 100px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; padding: 15px; border-right: 1px solid rgba(0,0,0,0.05); }
+        .edu-card-image img { width: 100%; height: 100%; object-fit: contain; }
+        .edu-placeholder { font-size: 2.5rem; color: #ddd; }
+        .edu-card-content { padding: 20px; flex-grow: 1; position: relative; }
+        .edu-year { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 5px; }
+        .edu-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+        .edu-degree { font-size: 0.85rem; color: #666; margin-bottom: 10px; }
+        .edu-footer { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: #999; font-weight: 500; border-top: 1px solid #f0f0f0; pt-2; margin-top: 5px; padding-top: 8px; }
+        .edu-footer i { font-size: 1.1rem; color: var(--accent); transition: transform 0.3s; }
+        .edu-card:hover .edu-footer i { transform: translateX(5px); }
+        
+        @media (max-width: 576px) {
+            .edu-card { flex-direction: column; }
+            .edu-card-image { width: 100%; height: 80px; border-right: none; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        }
+
+        /* TIMELINE EXPERIÉNSIA (estilu ne'ebé falta iha versaun PHP) */
+        .timeline { position: relative; padding-left: 28px; }
+        .timeline::before { content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(var(--accent), rgba(200,168,75,0.15)); }
+        .timeline-item { position: relative; margin-bottom: 20px; }
+        .timeline-item::before { content: ''; position: absolute; left: -26px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: white; border: 3px solid var(--accent); }
+        .timeline-card { background: white; border-radius: 16px; padding: 18px 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s; }
+        .timeline-card:hover { transform: translateX(6px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(26,58,92,0.1); }
+        .timeline-card .tl-desc { font-size: 0.85rem; color: #666; margin: 8px 0 0; }
+
+        /* FAMILY */
+        #family { background: var(--light); }
+        .family-card { text-align: center; padding: 25px; background: white; border-radius: 16px; box-shadow: 0 5px 20px rgba(0,0,0,0.07); transition: all 0.3s; }
+        .family-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(26,58,92,0.12); }
+        .family-photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid var(--accent); margin: 0 auto 15px; display: block; }
+        .family-photo-placeholder { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; margin: 0 auto 15px; }
+
+        /* GALLERY */
+        #gallery { background: white; }
+        .gallery-item { border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; }
+        .gallery-item img { width: 100%; height: 200px; object-fit: cover; transition: transform 0.4s; }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-overlay { position: absolute; inset: 0; background: rgba(26,58,92,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* CONTACT */
+        #contact { background: var(--primary); }
+        #contact .section-title { color: white; }
+        #contact .section-subtitle { color: var(--accent); }
+        #contact p { color: rgba(255,255,255,0.8); }
+        .contact-form { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .form-control { border: 2px solid #e8e8e8; border-radius: 10px; padding: 12px 16px; font-size: 0.95rem; transition: border-color 0.3s; }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,168,75,0.15); }
+        .contact-info-item { display: flex; align-items: center; gap: 15px; color: rgba(255,255,255,0.85); margin-bottom: 20px; }
+        .contact-info-item i { width: 45px; height: 45px; background: rgba(200,168,75,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.2rem; flex-shrink: 0; }
+
+        /* FOOTER */
+        footer { background: var(--dark); color: rgba(255,255,255,0.6); padding: 25px 0; text-align: center; }
+
+        /* BACK TO TOP */
+        #backToTop { position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px; background: var(--accent); color: var(--dark); border: none; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 999; box-shadow: 0 5px 20px rgba(200,168,75,0.4); transition: all 0.3s; }
+        #backToTop:hover { transform: translateY(-3px); }
+
+        .alert-success-custom { background: linear-gradient(135deg, #d4edda, #c3e6cb); border: none; border-radius: 10px; color: #155724; }
+
+        /* MODAL FIXES */
+        .modal { background: rgba(13, 31, 53, 0.4); backdrop-filter: blur(4px); }
+        .modal-content { border-radius: 20px; overflow: hidden; }
+        .btn-close { 
+            position: absolute; right: 20px; top: 20px; z-index: 10000; 
+            background-color: white; padding: 10px; border-radius: 50%; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); opacity: 1;
+            transition: all 0.3s;
+        }
+        .btn-close:hover { transform: rotate(90deg) scale(1.1); background-color: var(--accent); color: white; }
+
+        @media (max-width: 768px) {
+            .hero-photo, .hero-photo-placeholder { width: 200px; height: 200px; }
+            section { padding: 60px 0; }
+            .contact-form { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            {% if profile.photo|file_exists %}
+                <img src="{{ profile.photo.url }}" alt="Profile" style="width:35px; height:35px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
+            {% else %}
+                <div style="width:35px; height:35px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--dark); font-weight:700; font-size:0.9rem;">D</div>
+            {% endif %}
+            <span>DMS</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menu">
+            <i class="bi bi-list text-white fs-4"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="#hero">Hahu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">Kona Ba</a></li>
+                <li class="nav-item"><a class="nav-link" href="#skills">Habilidade</a></li>
+                <li class="nav-item"><a class="nav-link" href="#projects">Projetu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#education">Edukasaun</a></li>
+                <li class="nav-item"><a class="nav-link" href="#family">Familia</a></li>
+                <li class="nav-item"><a class="nav-link" href="#gallery">Galeria</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Kontaktu</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+    <canvas class="matrix-canvas" id="heroCanvas"></canvas>
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 order-2 order-lg-1" data-aos="fade-right">
+                <p class="section-subtitle">Portfolio Pessoal</p>
+                <h1 class="hero-title">
+                    {{ profile.name|default:"Domingos Madeira Soares" }}
+                </h1>
+                <p class="hero-subtitle mt-3 mb-2">
+                    {{ profile.title|default:"Web Developer & IT Professional" }}
+                </p>
+                <p class="text-white-50 mb-4" style="font-size:0.95rem; line-height:1.8;">
+                    {{ profile.bio|default:"Bemvindo ba hau nia portfolio. Hau pasionadu tebes ba teknolojia no web development." }}
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#projects" class="btn-gold"><i class="bi bi-folder2-open me-2"></i>Haree Projetu</a>
+                    {% if cv_settings.use_generated_cv and cv_settings.public_cv %}
+                    <a href="{% url 'core:cv_pdf' %}" class="btn-outline-gold" target="_blank">
+                        <i class="bi bi-file-earmark-person-fill me-2"></i>Download CV
+                    </a>
+                    {% elif profile.cv_file|file_exists %}
+                    <a href="{{ profile.cv_file.url }}" class="btn-outline-gold" target="_blank">
+                        <i class="bi bi-file-earmark-pdf-fill me-2"></i>Download CV
+                    </a>
+                    {% elif cv_settings.public_cv %}
+                    <a href="{% url 'core:cv' %}" class="btn-outline-gold" target="_blank">
+                        <i class="bi bi-file-earmark-person-fill me-2"></i>Haree CV
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-4 mt-4">
+                    {% if profile.linkedin %}
+                    <a href="{{ profile.linkedin }}" class="text-white-50 fs-4" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    {% endif %}
+                    {% if profile.github %}
+                    <a href="{{ profile.github }}" class="text-white-50 fs-4" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                    {% endif %}
+                    {% if profile.email %}
+                    <a href="mailto:{{ profile.email }}" class="text-white-50 fs-4" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 order-1 order-lg-2 text-center" data-aos="fade-left">
+                {% if profile.photo|file_exists %}
+                    <img src="{{ profile.photo.url }}" alt="Profile Photo" class="hero-photo">
+                {% else %}
+                    <div class="hero-photo-placeholder mx-auto"><i class="bi bi-person-fill"></i></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="position:relative; overflow:hidden;">
+    <canvas class="matrix-canvas" id="aboutCanvas"></canvas>
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <p class="section-subtitle">Introdusaun</p>
+            <h2 class="section-title">Kona Ba Hau</h2>
+            <div class="divider mx-auto"></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="about-card">
+                    <i class="bi bi-laptop-fill"></i>
+                    <h5>Web Developer</h5>
+                    <p class="text-muted small mt-2">Hau kria website no aplikasaun web ho teknolojia modernu hanesan PHP, Bootstrap no JavaScript.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="about-card">
+                    <i class="bi bi-database-fill"></i>
+                    <h5>Database Expert</h5>
+                    <p class="text-muted small mt-2">Hau iha koñesimentu didi'ak kona ba MySQL no database management ba sistema informasaun.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="about-card">
+                    <i class="bi bi-phone-fill"></i>
+                    <h5>Responsive Design</h5>
+                    <p class="text-muted small mt-2">Hau kria interface ne'ebé furak no bele servisu iha mobile, tablet, no desktop.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="position:relative; overflow:hidden;">
+    <canvas class="matrix-canvas" id="skillsCanvas"></canvas>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-4 mb-5 mb-lg-0" data-aos="fade-right">
+                <p class="section-subtitle">Kapasidade</p>
+                <h2 class="section-title">Habilidade & Koñesimentu</h2>
+                <div class="divider"></div>
+                <p class="text-muted">Hau iha habilidade iha area web development, programming, no design. Hau sempre aprende teknolojia foun hodi hadia hau nia kapasidade.</p>
+            </div>
+            <div class="col-lg-8" data-aos="fade-left">
+                <div class="row g-3">
+                {% for category, cat_skills in skills_by_category %}
+                    <div class="col-12 mt-4">
+                        <h6 class="text-muted text-uppercase fw-bold" style="letter-spacing:3px; font-size:0.75rem;">
+                            <i class="bi bi-chevron-right me-1 text-accent"></i>{{ category }}
+                        </h6>
+                    </div>
+                    {% for skill in cat_skills %}
+                    <div class="col-md-6">
+                        <div class="skill-item">
+                            <div class="skill-info">
+                                <div class="skill-name">
+                                    <i class="bi bi-{{ category|skill_icon }}"></i>
+                                    <span>{{ skill.name }}</span>
+                                </div>
+                                <div class="skill-percentage"><span class="counter" data-target="{{ skill.level }}">0</span>%</div>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-fill" data-width="{{ skill.level }}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <p class="section-subtitle">Portafolio</p>
+            <h2 class="section-title">Projetu Hau Nian</h2>
+            <div class="divider mx-auto"></div>
+        </div>
+        {% if not projects %}
+        <div class="text-center py-5">
+            <i class="bi bi-folder2-open text-muted" style="font-size:4rem;"></i>
+            <p class="text-muted mt-3">Projetu sei hein... Tama Admin hodi hatama projetu.</p>
+        </div>
+        {% else %}
+        <div class="row g-4">
+            {% for project in projects %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{% widthratio forloop.counter0 1 100 %}">
+                <div class="project-card card">
+                    <a href="{% url 'core:project_detail' project.slug %}">
+                    {% if project.image %}
+                        <img src="{{ project.image.url }}" class="project-img" alt="{{ project.title }}">
+                    {% else %}
+                        <div class="project-img-placeholder"><i class="bi bi-code-slash"></i></div>
+                    {% endif %}
+                    </a>
+                    <div class="card-body p-4">
+                        <span class="badge mb-2" style="background:{% if project.status == 'completed' %}#28a745{% else %}#ffc107{% endif %}; color:white; font-size:0.7rem;">
+                            {{ project.status|ucfirst }}
+                        </span>
+                        <h5 class="card-title fw-bold">{{ project.title }}</h5>
+                        <p class="card-text text-muted small">{{ project.description|truncatechars:120 }}</p>
+                        <div class="mb-3">
+                            {% for tech in project.tech_list %}
+                                <span class="badge-tech">{{ tech }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'core:project_detail' project.slug %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-info-circle"></i> Detallu</a>
+                            {% if project.link %}
+                            <a href="{{ project.link }}" class="btn btn-sm btn-primary" target="_blank" rel="noopener"><i class="bi bi-eye-fill"></i> Demo</a>
+                            {% endif %}
+                            {% if project.github_link %}
+                            <a href="{{ project.github_link }}" class="btn btn-sm btn-outline-dark" target="_blank" rel="noopener"><i class="bi bi-github"></i> Code</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if projects_total > projects|length %}
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{% url 'core:projects' %}" class="btn-gold"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Haree projetu hotu ({{ projects_total }})</a>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>
+
+<!-- EDUCATION & EXPERIENCE -->
+<section id="education" style="background: var(--light); position:relative; overflow:hidden;">
+    <canvas class="matrix-canvas" id="eduCanvas"></canvas>
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <p class="section-subtitle">Formasaun</p>
+                <h2 class="section-title">Edukasaun</h2>
+                <div class="divider"></div>
+                <div class="education-grid">
+                    {% for edu in education %}
+                    <div class="edu-card-wrapper" data-aos="fade-up">
+                        <div class="edu-card" role="button" tabindex="0"
+                             data-institution="{{ edu.institution }}" data-degree="{{ edu.degree }}" data-field="{{ edu.field }}"
+                             data-start="{{ edu.start_year|default:'' }}" data-end="{{ edu.end_year|default:'' }}"
+                             data-description="{{ edu.description }}" data-image="{% if edu.image %}{{ edu.image.url }}{% endif %}"
+                             onclick="showEduDetail(this.dataset)">
+                            <div class="edu-card-image">
+                                {% if edu.image %}
+                                    <img src="{{ edu.image.url }}" alt="{{ edu.institution }}">
+                                {% else %}
+                                    <div class="edu-placeholder"><i class="bi bi-mortarboard"></i></div>
+                                {% endif %}
+                            </div>
+                            <div class="edu-card-content">
+                                <span class="edu-year">{{ edu.start_year|default:"" }} - {{ edu.end_year|default:"Agora" }}</span>
+                                <h6 class="edu-title">{{ edu.institution }}</h6>
+                                <p class="edu-degree">{{ edu.degree }}</p>
+                                <div class="edu-footer">
+                                    <span>Klik ba detalle</span>
+                                    <i class="bi bi-arrow-right-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <p class="section-subtitle">Esperiénsia</p>
+                <h2 class="section-title">Experiénsia</h2>
+                <div class="divider"></div>
+                <div class="timeline">
+                    {% for exp in experience %}
+                    <div class="timeline-item">
+                        <div class="timeline-card">
+                            <h6 class="fw-bold text-primary mb-1">{{ exp.position }}</h6>
+                            <p class="mb-1">{{ exp.company }}</p>
+                            <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>
+                                {{ exp.start_date|date:"M Y" }} - 
+                                {% if exp.is_current %}Agora{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                            </small>
+                            {% if exp.description %}<p class="tl-desc">{{ exp.description }}</p>{% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="timeline-item">
+                        <div class="timeline-card">
+                            <p class="text-muted mb-0">Sei iha fase aprende. Adisiona experiénsia liu husi Admin panel.</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAMILY -->
+<section id="family" style="position:relative; overflow:hidden;">
+    <canvas class="matrix-canvas" id="familyCanvas"></canvas>
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <p class="section-subtitle">Amor no Apoiu</p>
+            <h2 class="section-title">Familia Hau Nian</h2>
+            <div class="divider mx-auto"></div>
+            <p class="text-muted">Familia mak apoiu boot liu hotu iha hau nia vida no susesu.</p>
+        </div>
+        {% if not family %}
+        <div class="text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size:4rem;"></i>
+            <p class="text-muted mt-3">Tama Admin hodi hatama familia sira.</p>
+        </div>
+        {% else %}
+        <div class="row g-4 justify-content-center">
+            {% for member in family %}
+            <div class="col-lg-3 col-md-4 col-6" data-aos="zoom-in" data-aos-delay="{% widthratio forloop.counter0 1 100 %}">
+                <div class="family-card">
+                    {% if member.photo %}
+                        <img src="{{ member.photo.url }}" class="family-photo" alt="{{ member.name }}">
+                    {% else %}
+                        <div class="family-photo-placeholder"><i class="bi bi-person-fill"></i></div>
+                    {% endif %}
+                    <h6 class="fw-bold">{{ member.name }}</h6>
+                    <span class="badge" style="background:rgba(200,168,75,0.15); color:var(--accent);">{{ member.relation }}</span>
+                    {% if member.description %}
+                    <p class="small text-muted mt-2 mb-0">{{ member.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <p class="section-subtitle">Foto & Memorias</p>
+            <h2 class="section-title">Galeria</h2>
+            <div class="divider mx-auto"></div>
+        </div>
+        {% if not gallery %}
+        <div class="text-center py-5">
+            <i class="bi bi-images text-muted" style="font-size:4rem;"></i>
+            <p class="text-muted mt-3">Tama Admin hodi hatama foto sira.</p>
+        </div>
+        {% else %}
+        <div class="row g-3">
+            {% for img in gallery %}
+            <div class="col-lg-3 col-md-4 col-6" data-aos="fade-up" data-aos-delay="{% cycle '0' '100' '200' '300' %}">
+                <div class="gallery-item" onclick="openLightbox('{{ img.image.url }}')">
+                    <img src="{{ img.image.url }}" alt="{{ img.title|default:'Gallery' }}" loading="lazy">
+                    <div class="gallery-overlay"><i class="bi bi-zoom-in text-white fs-3"></i></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5" data-aos="fade-right">
+                <p class="section-subtitle">Komunikasaun</p>
+                <h2 class="section-title">Kontaktu Hau</h2>
+                <div class="divider"></div>
+                <p>Ita boot iha pergunta ka projeto? Hau sempre pronto atu ko'alia!</p>
+                <div class="mt-4">
+                    {% if profile.email %}
+                    <div class="contact-info-item">
+                        <div><i class="bi bi-envelope-fill"></i></div>
+                        <div><small class="opacity-50 d-block">Email</small><span>{{ profile.email }}</span></div>
+                    </div>
+                    {% endif %}
+                    {% if profile.phone %}
+                    <div class="contact-info-item">
+                        <div><i class="bi bi-telephone-fill"></i></div>
+                        <div><small class="opacity-50 d-block">Telefone</small><span>{{ profile.phone }}</span></div>
+                    </div>
+                    {% endif %}
+                    {% if profile.address %}
+                    <div class="contact-info-item">
+                        <div><i class="bi bi-geo-alt-fill"></i></div>
+                        <div><small class="opacity-50 d-block">Enderesu</small><span>{{ profile.address }}</span></div>
+                    </div>
+                    {% endif %}
+                    {% if not profile.email and not profile.phone %}
+                    <div class="contact-info-item">
+                        <div><i class="bi bi-geo-alt-fill"></i></div>
+                        <div><span>Timor-Leste</span></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="contact-form">
+                    {% if sent == '1' %}
+                    <div class="alert alert-success-custom p-4 mb-4">
+                        <i class="bi bi-check-circle-fill me-2"></i>Mensajen hau haruka ona! Hau sei responde lalais.
+                    </div>
+                    {% elif sent == '0' %}
+                    <div class="alert alert-danger p-3 mb-4" style="border-radius:10px;">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Favor prense naran, email no mensajen ho loos.
+                    </div>
+                    {% endif %}
+                    <h5 class="fw-bold mb-4 text-primary">Haruka Mensajen</h5>
+                    <form method="POST" action="{% url 'core:index' %}">
+                        {% csrf_token %}
+                        <div style="position:absolute;left:-9999px;" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-500 small">Naran Kompletu *</label>
+                                <input type="text" class="form-control" name="name" required placeholder="Ita nia naran" maxlength="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-500 small">Email *</label>
+                                <input type="email" class="form-control" name="email" required placeholder="email@exemplo.com" maxlength="100">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-500 small">Asuntu</label>
+                                <input type="text" class="form-control" name="subject" placeholder="Kona ba saida?" maxlength="200">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-500 small">Mensajen *</label>
+                                <textarea class="form-control" name="message" rows="5" required placeholder="Hakerek ita nia mensajen ne'e..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" name="send_message" class="btn-gold w-100" style="text-align:center; padding:14px;">
+                                    <i class="bi bi-send-fill me-2"></i>Haruka Mensajen
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <p class="mb-1" style="font-family:'Playfair Display', serif; color:rgba(255,255,255,0.5); font-size:1.1rem;">{{ profile.name|default:"Domingos Madeira Soares" }}</p>
+        <p class="small mb-0">&copy; {% now "Y" %} Direitu Hotu Reservadu. Kria ho <i class="bi bi-heart-fill text-danger"></i> iha Timor-Leste.</p>
+    </div>
+</footer>
+
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Fila ba leten"><i class="bi bi-arrow-up"></i></button>
+
+<div class="modal fade" id="lightboxModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark">
+            <div class="modal-body p-2">
+                <img id="lightboxImg" src="" class="img-fluid w-100 rounded" alt="">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Education Modal -->
+<div class="modal fade" id="eduModal" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 pt-0 text-center">
+                <div id="eduModalImg" class="mb-3 mx-auto" style="width:100px; height:100px;"></div>
+                <h4 id="eduModalInst" class="fw-bold text-primary mb-1"></h4>
+                <p id="eduModalDegree" class="fw-500 mb-0"></p>
+                <p id="eduModalField" class="text-muted small mb-3"></p>
+                <div class="badge bg-light text-dark mb-4 p-2 px-3 rounded-pill border">
+                    <i class="bi bi-calendar3 me-2 text-primary"></i>
+                    <span id="eduModalYear"></span>
+                </div>
+                <div class="text-start p-3 rounded-3" style="background:#f8f9fa;">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Deskrisaun / Kursu:</h6>
+                    <div id="eduModalDesc" class="small" style="line-height:1.6;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 700, once: true, offset: 80 });
+
+    // Skill bars & Counters
+    const skillObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                // Animate bars
+                entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width + '%';
+                });
+                
+                // Animate counters
+                entry.target.querySelectorAll('.counter').forEach(counter => {
+                    const target = +counter.dataset.target;
+                    const duration = 1500;
+                    const step = target / (duration / 16);
+                    let current = 0;
+                    
+                    const updateCounter = () => {
+                        current += step;
+                        if(current < target) {
+                            counter.innerText = Math.ceil(current);
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.innerText = target;
+                        }
+                    };
+                    updateCounter();
+                });
+                skillObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.2 });
+    
+    const skillsSection = document.getElementById('skills');
+    if(skillsSection) skillObserver.observe(skillsSection);
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if(target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const menu = document.getElementById('navMenu');
+                if(menu.classList.contains('show')) new bootstrap.Collapse(menu).hide();
+            }
+        });
+    });
+
+    // Back to top
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('backToTop');
+        btn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+    });
+
+    // Lightbox
+    function openLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        new bootstrap.Modal(document.getElementById('lightboxModal')).show();
+    }
+
+    // Navbar scroll effect
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // Active nav tracking
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(s => {
+            const sectionTop = s.offsetTop;
+            const sectionHeight = s.clientHeight;
+            if (window.scrollY >= (sectionTop - 150)) {
+                current = s.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+                link.classList.add('active');
+            }
+        });
+    });
+
+    // ====== MATRIX ANIMATION ======
+    function createMatrixAnimation(canvasId, options) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const section = canvas.parentElement;
+
+        function resize() {
+            canvas.width = section.offsetWidth;
+            canvas.height = section.offsetHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const chars = 'アイウエオカキクケコサシスセソ0123456789ABCDEF</>{}#!?';
+        const fontSize = options.fontSize || 13;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+        canvas.style.opacity = options.opacity || 0.06;
+
+        function draw() {
+            ctx.fillStyle = options.bgFade || 'rgba(255,255,255,0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < drops.length; i++) {
+                const char = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillStyle = Math.random() > 0.93 ? (options.accent || '#c8a84b') : (options.primary || '#1a3a5c');
+                ctx.font = fontSize + 'px monospace';
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) canvas._interval = setInterval(draw, 55);
+                else clearInterval(canvas._interval);
+            });
+        });
+        sectionObserver.observe(section);
+
+        window.addEventListener('resize', () => {
+            columns = Math.floor(canvas.width / fontSize);
+            drops = Array(columns).fill(1);
+        });
+    }
+
+    // Hero (background nakukun)
+    createMatrixAnimation('heroCanvas', {
+        primary: 'rgba(200,168,75,0.5)', accent: 'rgba(255,255,255,0.8)',
+        bgFade: 'rgba(13,31,53,0.06)', opacity: 0.12, fontSize: 14
+    });
+    // About (background mutin)
+    createMatrixAnimation('aboutCanvas', {
+        primary: '#1a3a5c', accent: '#c8a84b',
+        bgFade: 'rgba(255,255,255,0.1)', opacity: 0.045
+    });
+    // Skills
+    createMatrixAnimation('skillsCanvas', {
+        primary: '#1a3a5c', accent: '#c8a84b',
+        bgFade: 'rgba(248,245,240,0.1)', opacity: 0.045
+    });
+    // Education
+    createMatrixAnimation('eduCanvas', {
+        primary: '#1a3a5c', accent: '#c8a84b',
+        bgFade: 'rgba(248,245,240,0.1)', opacity: 0.04
+    });
+    // Family
+    createMatrixAnimation('familyCanvas', {
+        primary: '#1a3a5c', accent: '#c8a84b',
+        bgFade: 'rgba(248,245,240,0.1)', opacity: 0.04
+    });
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    // Edukasaun: tecla Enter mós loke detallu
+    document.querySelectorAll('.edu-card').forEach(c => c.addEventListener('keydown', e => { if (e.key === 'Enter') showEduDetail(c.dataset); }));
+    // Education Detail Modal
+    window.showEduDetail = function(edu) {
+        const modalEl = document.getElementById('eduModal');
+        if (!modalEl) return;
+
+        let eduModal = bootstrap.Modal.getInstance(modalEl);
+        if (!eduModal) eduModal = new bootstrap.Modal(modalEl);
+
+        document.getElementById('eduModalInst').textContent = edu.institution;
+        document.getElementById('eduModalDegree').textContent = edu.degree;
+        document.getElementById('eduModalField').textContent = edu.field || '';
+        document.getElementById('eduModalYear').textContent = `${edu.start || ''} - ${edu.end || 'Agora'}`;
+        document.getElementById('eduModalDesc').innerHTML = edu.description ? escapeHtml(edu.description).replace(/\n/g, '<br>') : '<i class="text-muted">Laiha deskrisaun detalladu.</i>';
+        
+        const imgContainer = document.getElementById('eduModalImg');
+        if(edu.image) {
+            imgContainer.innerHTML = `<img src="${edu.image}" style="width:100%; height:100%; object-fit:contain;">`;
+        } else {
+            imgContainer.innerHTML = `<div class="w-100 h-100 rounded-circle bg-light d-flex align-items-center justify-content-center border"><i class="bi bi-mortarboard fs-1 text-muted"></i></div>`;
+        }
+        
+        eduModal.show();
+    };
+</script>
+
+</body>
+</html>

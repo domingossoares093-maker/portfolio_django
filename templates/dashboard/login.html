@@ -1,0 +1,439 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Portfolio DMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --panel: #0f1729;
+            --border: #1e2d4a;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --green: #00ff88;
+            --text: #c9d8f0;
+            --muted: #4a6080;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── CANVAS BACKGROUND ── */
+        #codeCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.45;
+        }
+
+        /* ── GRID OVERLAY ── */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ── GLOW ORBS ── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+            pointer-events: none;
+            animation: orbPulse 6s ease-in-out infinite;
+        }
+        .orb1 { width:400px; height:400px; background:rgba(0,212,255,0.08); top:-100px; left:-100px; animation-delay:0s; }
+        .orb2 { width:350px; height:350px; background:rgba(124,58,237,0.1); bottom:-80px; right:-80px; animation-delay:3s; }
+        @keyframes orbPulse {
+            0%,100% { transform: scale(1); opacity:0.6; }
+            50% { transform: scale(1.15); opacity:1; }
+        }
+
+        /* ── MAIN WRAPPER ── */
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 0;
+            width: 880px;
+            max-width: 96vw;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px var(--border), 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(0,212,255,0.05);
+            animation: wrapperIn 0.8s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes wrapperIn {
+            from { opacity:0; transform: translateY(30px) scale(0.97); }
+            to   { opacity:1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── LEFT PROFILE PANEL ── */
+        .profile-panel {
+            width: 340px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+        .profile-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(10,14,26,0.2) 60%,
+                rgba(10,14,26,0.95) 100%
+            );
+        }
+        .profile-overlay-bottom {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 28px 24px;
+            background: linear-gradient(to top, rgba(10,14,26,0.95) 0%, transparent 100%);
+        }
+        .profile-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.02em;
+        }
+        .profile-role {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+        .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0,255,136,0.12);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+            color: var(--green);
+            margin-top: 8px;
+        }
+        .profile-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        /* ── RIGHT LOGIN PANEL ── */
+        .login-panel {
+            flex: 1;
+            background: var(--panel);
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+        .t-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+        .t-dot:nth-child(1) { background: #ff5f57; }
+        .t-dot:nth-child(2) { background: #febc2e; }
+        .t-dot:nth-child(3) { background: #28c840; }
+        .t-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-left: 8px;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+        .login-subtitle {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.72rem;
+            color: var(--accent);
+            margin-bottom: 28px;
+        }
+        .login-subtitle span { color: var(--muted); }
+
+        /* ── FORM FIELDS ── */
+        .field-group { margin-bottom: 16px; }
+        .field-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 7px;
+            display: block;
+        }
+        .field-label span { color: var(--accent); margin-right: 4px; }
+
+        .field-wrap {
+            position: relative;
+        }
+        .field-wrap i {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.85rem;
+            z-index: 2;
+            transition: color 0.3s;
+        }
+        .field-wrap input {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px 12px 40px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--text);
+            outline: none;
+            transition: all 0.3s;
+        }
+        .field-wrap input::placeholder { color: var(--muted); }
+        .field-wrap input:focus {
+            border-color: var(--accent);
+            background: rgba(0,212,255,0.04);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+        }
+        .field-wrap input:focus + i,
+        .field-wrap:focus-within i { color: var(--accent); }
+
+        /* ── SUBMIT BUTTON ── */
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent2), #5b21b6);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            letter-spacing: 0.03em;
+        }
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+        .btn-login:hover::before { opacity: 1; }
+        .btn-login:active { transform: translateY(0); }
+
+        /* ── ERROR ── */
+        .error-box {
+            background: rgba(255,80,80,0.08);
+            border: 1px solid rgba(255,80,80,0.25);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: #ff8080;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 20px 0;
+        }
+
+        .footer-link {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+        .footer-link:hover { color: var(--accent); }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width: 640px) {
+            .profile-panel { display: none; }
+            .login-panel { padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="codeCanvas"></canvas>
+<div class="grid-overlay"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="login-wrapper">
+    <!-- LEFT: Profile photo -->
+    <div class="profile-panel">
+        <img src="{% static 'img/login_profile.jpg' %}" alt="Domingos Madeira Soares">
+        <div class="profile-overlay"></div>
+        <div class="profile-overlay-bottom">
+            <div class="profile-name">{{ profile.name|default:"Domingos Madeira Soares" }}</div>
+            <div class="profile-role">$ developer --mode=full-stack</div>
+            <div class="profile-badge">Online</div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Login form -->
+    <div class="login-panel">
+        <div class="terminal-header">
+            <div class="t-dot"></div>
+            <div class="t-dot"></div>
+            <div class="t-dot"></div>
+            <span class="t-label">admin@portfolio:~$</span>
+        </div>
+
+        <div class="login-title">Tama Sistema</div>
+        <div class="login-subtitle"><span>//</span> authenticate &gt; admin_panel</div>
+
+        {% if error %}
+        <div class="error-box">
+            <i class="bi bi-x-circle-fill"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="field-group">
+                <label class="field-label"><span>#</span> username</label>
+                <div class="field-wrap">
+                    <i class="bi bi-person-fill"></i>
+                    <input type="text" name="username" placeholder="admin" required autocomplete="username" value="{{ request.POST.username|default:'' }}" autofocus>
+                </div>
+            </div>
+            <div class="field-group">
+                <label class="field-label"><span>#</span> password</label>
+                <div class="field-wrap">
+                    <i class="bi bi-lock-fill"></i>
+                    <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <i class="bi bi-terminal-fill me-2"></i>./login.sh --execute
+            </button>
+        </form>
+
+        <hr class="divider">
+        <a href="{% url 'core:index' %}" class="footer-link">
+            <i class="bi bi-arrow-left"></i> cd ../portfolio
+        </a>
+    </div>
+</div>
+
+<script>
+// ── FALLING CODE ANIMATION ──
+const canvas = document.getElementById('codeCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFabcdef{}[]<>=/\\;:$#@!?%&*()+-';
+const fontSize = 13;
+const cols = Math.floor(canvas.width / fontSize);
+
+const drops = Array.from({length: cols}, () => Math.random() * -100);
+const speeds = Array.from({length: cols}, () => 0.3 + Math.random() * 0.7);
+const colors = ['#00d4ff', '#7c3aed', '#00ff88', '#0090ff'];
+
+function drawMatrix() {
+    ctx.fillStyle = 'rgba(10,14,26,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for(let i = 0; i < drops.length; i++) {
+        const char = chars[Math.floor(Math.random() * chars.length)];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        
+        ctx.font = fontSize + 'px "Fira Code", monospace';
+        
+        // Head glow
+        if(drops[i] * fontSize > 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 8;
+            ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+            ctx.shadowBlur = 0;
+        }
+
+        // Trail
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.6;
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, (drops[i] - 1) * fontSize);
+        ctx.globalAlpha = 1;
+
+        drops[i] += speeds[i];
+        if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = Math.random() * -50;
+        }
+    }
+}
+
+setInterval(drawMatrix, 40);
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

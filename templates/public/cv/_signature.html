@@ -1,0 +1,13 @@
+{% load portfolio_extras %}
+{% if cfg.show_declaration and cfg.declaration or cfg.show_signature %}
+<div class="cv-sign-wrap">
+    {% if cfg.show_declaration and cfg.declaration %}<p class="cv-declare">{{ cfg.declaration }}</p>{% endif %}
+    {% if cfg.show_signature %}
+    <div class="cv-sign">
+        <div class="cv-sign-date">{% if cfg.signature_place %}{{ cfg.signature_place }}, {% endif %}{{ sign_date|date:"d \d\e F \d\e Y" }}</div>
+        {% if cfg.signature|file_exists %}<img src="{{ cfg.signature.url }}" alt="Asinatura" class="cv-sign-img{% if colors.bg_dark %} on-dark{% endif %}">{% else %}<div class="cv-sign-space"></div>{% endif %}
+        <div class="cv-sign-name">{{ p.name }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

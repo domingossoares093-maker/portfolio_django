@@ -1,0 +1,20 @@
+    html, body { margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Kór background kobre pájina hotu (inklui pájina 2, 3...) */
+    html { background: var(--cv-bg) !important; }
+    body { background: transparent !important; }
+    html.tpl-classic { background: linear-gradient(90deg, var(--cv-primary) 0 72mm, var(--cv-bg) 72mm) !important; }
+    html.tpl-creative { background: linear-gradient(90deg, var(--cv-accent) 0 70mm, var(--cv-bg) 70mm) !important; }
+    html.tpl-executive { background: linear-gradient(90deg, var(--cv-bg) 0 calc(100% - 66mm), var(--cv-primary) calc(100% - 66mm) calc(100% - 66mm + 4px), var(--cv-soft) calc(100% - 66mm + 4px)) !important; }
+    .cv-page { box-shadow: none; margin: 0; width: 210mm; min-height: 0; background: transparent; }
+    .cv-classic .cv-side, .cv-creative .cv-side, .cv-executive .cv-side { background: transparent; border-left-color: transparent; }
+    /* Padding repete iha leten/okos kada pájina (pájina 2, 3...) */
+    .lay-sidebar .cv-side, .lay-sidebar .cv-main, .lay-header .cv-body, .lay-single {
+        -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .lay-sidebar .cv-side, .lay-sidebar .cv-main { padding-top: 13mm; padding-bottom: 12mm; }
+    .lay-header .cv-body { padding-top: 9mm; padding-bottom: 12mm; }
+    .lay-single { padding-top: 14mm; padding-bottom: 12mm; }
+    .cv-sign-wrap { margin-top: 12px; }
+    .cv-sign { margin-top: 6px; }
+    .cv-sign-img { max-height: 18mm; }
+    .cv-sign-space { height: 14mm; }
+    .cv-declare { break-after: avoid; page-break-after: avoid; }

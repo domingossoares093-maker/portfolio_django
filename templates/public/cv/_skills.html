@@ -1,0 +1,15 @@
+{% if cfg.show_skills and skills_by_category %}
+<section class="cv-sec">
+    <h3 class="cv-sec-title">Habilidade</h3>
+    <div class="cv-sec-body">
+    {% if tpl == 'simple' or tpl == 'minimal' or tpl == 'elegant' %}
+        {% for cat, items in skills_by_category %}<div class="cv-skill-line"><b>{{ cat }}:</b> {% for s in items %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endfor %}
+    {% else %}
+        {% for cat, items in skills_by_category %}
+        <div class="cv-skill-cat">{{ cat }}</div>
+        {% for s in items %}<div class="cv-skill-name">{{ s.name }}</div><div class="cv-bar"><div style="width: {{ s.level }}%;"></div></div>{% endfor %}
+        {% endfor %}
+    {% endif %}
+    </div>
+</section>
+{% endif %}

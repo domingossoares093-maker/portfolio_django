@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #4e73df;"><div class="stat-number">{{ total_projects }}</div><div class="stat-label">Projetu</div><i class="bi bi-folder-fill stat-icon" style="color:#4e73df;"></i></div></div>
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #1cc88a;"><div class="stat-number">{{ total_skills }}</div><div class="stat-label">Habilidade</div><i class="bi bi-star-fill stat-icon" style="color:#1cc88a;"></i></div></div>
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #f6c23e;"><div class="stat-number">{{ total_messages }}</div><div class="stat-label">Mensajen</div><i class="bi bi-envelope-fill stat-icon" style="color:#f6c23e;"></i></div></div>
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #e74a3b;"><div class="stat-number">{{ unread_messages }}</div><div class="stat-label">La Lee</div><i class="bi bi-bell-fill stat-icon" style="color:#e74a3b;"></i></div></div>
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #36b9cc;"><div class="stat-number">{{ total_gallery }}</div><div class="stat-label">Galeria</div><i class="bi bi-images stat-icon" style="color:#36b9cc;"></i></div></div>
+    <div class="col-xl-2 col-md-4 col-6"><div class="stat-card" style="border-left-color: #e83e8c;"><div class="stat-number">{{ total_family }}</div><div class="stat-label">Familia</div><i class="bi bi-people-fill stat-icon" style="color:#e83e8c;"></i></div></div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="admin-card h-100">
+            <h6 class="card-section-title"><i class="bi bi-lightning-charge-fill me-2"></i>Asaun Lalais</h6>
+            <div class="d-grid gap-2">
+                <a href="{% url 'dashboard:project_add' %}" class="quick-action-btn"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Hatama Projetu Foun</a>
+                <a href="{% url 'dashboard:skill_add' %}" class="quick-action-btn"><i class="bi bi-star-fill text-warning me-2"></i>Hatama Habilidade Foun</a>
+                <a href="{% url 'dashboard:gallery_add' %}" class="quick-action-btn"><i class="bi bi-image-fill text-info me-2"></i>Hatama Foto ba Galeria</a>
+                <a href="{% url 'dashboard:family_add' %}" class="quick-action-btn"><i class="bi bi-person-plus-fill text-danger me-2"></i>Hatama Familia Foun</a>
+                <a href="{% url 'dashboard:profile' %}" class="quick-action-btn"><i class="bi bi-pencil-fill text-success me-2"></i>Edita Profil</a>
+                <a href="{% url 'dashboard:cv' %}" class="quick-action-btn"><i class="bi bi-file-earmark-person-fill me-2" style="color:#c8a84b;"></i>Kria / Download CV</a>
+                <a href="{% url 'core:index' %}" target="_blank" class="quick-action-btn"><i class="bi bi-eye-fill text-secondary me-2"></i>Haree Portfolio</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Messages -->
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h6 class="card-section-title mb-0"><i class="bi bi-envelope-fill me-2"></i>Mensajen Foun</h6>
+                <a href="{% url 'dashboard:messages' %}" class="btn btn-sm btn-outline-primary">Haree Hotu</a>
+            </div>
+            {% if not recent_messages %}
+                <div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-2 d-block mb-2"></i>Mensajen sei mamuk</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>Naran</th><th>Email</th><th>Asuntu</th><th>Data</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for msg in recent_messages %}
+                        <tr style="cursor:pointer;" onclick="location.href='{% url 'dashboard:message_view' msg.pk %}'">
+                            <td class="fw-500">{{ msg.sender_name }}</td>
+                            <td><small class="text-muted">{{ msg.sender_email }}</small></td>
+                            <td>{{ msg.subject|slice:":30" }}</td>
+                            <td><small class="text-muted">{{ msg.created_at|date:"d/m/Y" }}</small></td>
+                            <td><span class="badge {% if msg.is_read %}bg-secondary{% else %}bg-danger{% endif %}">{% if msg.is_read %}Lee ona{% else %}Foun{% endif %}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

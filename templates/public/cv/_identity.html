@@ -1,0 +1,8 @@
+{% if identity %}
+<section class="cv-sec">
+    <h3 class="cv-sec-title">Identidade Pesoál</h3>
+    <div class="cv-sec-body"><dl class="cv-id">
+        {% for label, value in identity %}<div class="cv-id-row"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+    </dl></div>
+</section>
+{% endif %}

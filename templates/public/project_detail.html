@@ -1,0 +1,138 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block extra_css %}
+.cover { width: 100%; max-height: 460px; object-fit: cover; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+.meta-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #e8e2d6; }
+.meta-item:last-child { border-bottom: 0; }
+.meta-item i { width: 36px; height: 36px; border-radius: 50%; background: rgba(200,168,75,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.meta-item small { display: block; color: #8a8a8a; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.content-body { line-height: 1.9; font-size: 1rem; white-space: pre-line; }
+.shot { border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; }
+.shot img { width: 100%; height: 170px; object-fit: cover; transition: transform .4s; }
+.shot:hover img { transform: scale(1.06); }
+.shot figcaption { font-size: 0.8rem; color: #666; padding: 6px 2px 0; }
+.file-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--light); margin-bottom: 10px; text-decoration: none; color: var(--text); transition: all .2s; }
+.file-row:hover { background: #efe8da; color: var(--primary); }
+.file-row i { font-size: 1.6rem; color: var(--primary); }
+.video-wrap { position: relative; padding-top: 56.25%; border-radius: 16px; overflow: hidden; }
+.video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container position-relative">
+        <a href="{% url 'core:projects' %}" class="text-white-50 text-decoration-none small"><i class="bi bi-arrow-left"></i> Projetu hotu</a>
+        <p class="section-subtitle mt-3">{{ project.get_category_display }}</p>
+        <h1 class="fw-bold" style="font-size: clamp(1.8rem, 4vw, 2.8rem);">{{ project.title }}</h1>
+        <div class="divider"></div>
+        <p class="text-white-50 mb-3" style="max-width: 760px;">{{ project.description }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if project.link %}<a href="{{ project.link }}" class="btn-gold" target="_blank" rel="noopener"><i class="bi bi-eye-fill me-2"></i>Haree Demo</a>{% endif %}
+            {% if project.github_link %}<a href="{{ project.github_link }}" class="btn-outline-gold" target="_blank" rel="noopener"><i class="bi bi-github me-2"></i>Kódigu (GitHub)</a>{% endif %}
+            {% if not project.is_public %}<span class="badge bg-warning text-dark align-self-center"><i class="bi bi-lock-fill"></i> Privadu — só admin mak haree</span>{% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}" class="cover mb-4">{% endif %}
+
+            <div class="p-card mb-4">
+                <h3 class="fw-bold mb-3" style="color:var(--primary);">Kona ba Projetu</h3>
+                <div class="content-body">{{ project.content|default:project.description }}</div>
+            </div>
+
+            {% if project.video_link %}
+            <div class="p-card mb-4">
+                <h3 class="fw-bold mb-3" style="color:var(--primary);">Vídeo Demonstrasaun</h3>
+                <div class="video-wrap"><iframe src="about:blank" title="Vídeo projetu" allowfullscreen loading="lazy" id="videoFrame" data-src="{{ project.video_link }}"></iframe></div>
+            </div>
+            {% endif %}
+
+            {% if images %}
+            <div class="p-card mb-4">
+                <h3 class="fw-bold mb-3" style="color:var(--primary);">Screenshot / Foto</h3>
+                <div class="row g-3">
+                    {% for im in images %}
+                    <div class="col-md-4 col-6">
+                        <figure class="shot m-0" onclick="openLightbox('{{ im.image.url }}', '{{ im.caption|escapejs }}')">
+                            <img src="{{ im.image.url }}" alt="{{ im.caption|default:project.title }}" loading="lazy">
+                            {% if im.caption %}<figcaption>{{ im.caption }}</figcaption>{% endif %}
+                        </figure>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="p-card mb-4">
+                <h5 class="fw-bold mb-2" style="color:var(--primary);">Informasaun</h5>
+                <div class="meta-item"><i class="bi bi-flag-fill"></i><div><small>Status</small>{{ project.get_status_display }}</div></div>
+                {% if project.role %}<div class="meta-item"><i class="bi bi-person-badge-fill"></i><div><small>Papél</small>{{ project.role }}</div></div>{% endif %}
+                {% if project.client %}<div class="meta-item"><i class="bi bi-building"></i><div><small>Kliente / Institusaun</small>{{ project.client }}</div></div>{% endif %}
+                {% if project.start_date %}<div class="meta-item"><i class="bi bi-calendar3"></i><div><small>Periodu</small>{{ project.start_date|date:"M Y" }} – {% if project.end_date %}{{ project.end_date|date:"M Y" }}{% else %}Agora{% endif %}</div></div>{% endif %}
+                {% if project.tech_list %}
+                <div class="meta-item"><i class="bi bi-cpu-fill"></i><div><small>Teknolojia</small>{% for t in project.tech_list %}<span class="badge-tech">{{ t }}</span>{% endfor %}</div></div>
+                {% endif %}
+            </div>
+
+            {% if files %}
+            <div class="p-card mb-4">
+                <h5 class="fw-bold mb-3" style="color:var(--primary);">Ficheiru / Download</h5>
+                {% for f in files %}
+                <a class="file-row" href="{{ f.file.url }}" target="_blank" download>
+                    <i class="bi bi-{{ f.icon }}"></i>
+                    <span class="flex-grow-1"><b class="d-block">{{ f.title|default:f.file.name }}</b><small class="text-muted">{{ f.extension|upper }} · {{ f.size_label }}{% if not f.is_public %} · <i class="bi bi-lock-fill"></i> privadu{% endif %}</small></span>
+                    <i class="bi bi-download" style="font-size:1.1rem;"></i>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if others %}
+            <div class="p-card">
+                <h5 class="fw-bold mb-3" style="color:var(--primary);">Projetu Seluk</h5>
+                {% for o in others %}
+                <a href="{% url 'core:project_detail' o.slug %}" class="d-flex gap-3 align-items-center mb-3 text-decoration-none text-dark">
+                    {% if o.image %}<img src="{{ o.image.url }}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:8px;">{% else %}<div style="width:64px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));"></div>{% endif %}
+                    <span class="fw-semibold small">{{ o.title }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lightboxModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+            <div class="modal-body p-2 text-center">
+                <img id="lightboxImg" src="" class="img-fluid rounded" alt="">
+                <div id="lightboxCap" class="text-white-50 small mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openLightbox(src, cap) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCap').textContent = cap || '';
+    new bootstrap.Modal(document.getElementById('lightboxModal')).show();
+}
+// Konverte link YouTube ba link embed
+(function () {
+    const f = document.getElementById('videoFrame');
+    if (!f) return;
+    const u = f.dataset.src || '';
+    const m = u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/);
+    if (m) f.src = 'https://www.youtube.com/embed/' + m[1];
+    else f.closest('.p-card').innerHTML = '<a href="' + encodeURI(u) + '" target="_blank" rel="noopener">Loke vídeo</a>';
+})();
+</script>
+{% endblock %}
